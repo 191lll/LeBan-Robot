@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乐伴 · 测试清单</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden}
+body{margin:0;background:#f5f7fa;color:#1a2028;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+     padding:14px 12px 40px;font-size:15px;line-height:1.5}
+h1{font-size:19px;margin:0 0 4px;font-weight:500}
+.sub{font-size:12.5px;color:#6b7684;margin:0 0 12px}
+.bar{position:sticky;top:0;z-index:9;background:#f5f7fa;padding:8px 0 10px;border-bottom:1px solid #dde3ea;margin-bottom:10px}
+.stat{display:flex;gap:8px;font-size:12.5px;margin-bottom:8px}
+.stat span{padding:3px 9px;border-radius:20px;background:#fff;border:1px solid #dde3ea}
+.stat .ok{color:#1a7f37;border-color:#b7e0c2;background:#eefaf1}
+.stat .no{color:#c0392b;border-color:#f3c2c2;background:#fdf0f0}
+.prog{height:6px;background:#e3e8ee;border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#2b8fb8;transition:width .2s}
+h2{font-size:15.5px;margin:18px 0 8px;padding:8px 10px;background:#e8f2f7;border-left:4px solid #2b8fb8;border-radius:0 6px 6px 0;font-weight:500}
+h2 small{font-weight:400;color:#5b7a8c;font-size:12px;margin-left:6px}
+.item{background:#fff;border:1px solid #e1e7ee;border-radius:10px;padding:10px 11px;margin-bottom:8px}
+.row{display:flex;align-items:flex-start;gap:8px}
+.code{flex:0 0 auto;font-size:12px;color:#5b6b7c;background:#f0f4f8;border-radius:4px;padding:1px 6px;margin-top:2px;font-variant-numeric:tabular-nums}
+.txt{flex:1;font-size:14.5px}
+.std{font-size:12.5px;color:#6b7684;margin-top:5px;padding-left:2px}
+.stdbad{font-size:12.5px;color:#a2601b;margin-top:3px;padding-left:2px}
+.ops{display:flex;gap:6px;margin-top:9px}
+.ops button{flex:1;border:1px solid #d8e0e8;background:#fafbfc;color:#5b6b7c;font-size:13px;padding:8px 0;border-radius:8px;font-family:inherit;cursor:pointer}
+.ops button.act-ok{background:#1a7f37;border-color:#1a7f37;color:#fff}
+.ops button.act-no{background:#c0392b;border-color:#c0392b;color:#fff}
+.note{width:100%;margin-top:8px;border:1px solid #e1e7ee;border-radius:8px;padding:7px 9px;font-size:13px;
+      font-family:inherit;background:#fcfdfe;color:#1a2028;display:none}
+.note.show{display:block}
+.item.done-ok{border-color:#b7e0c2;background:#f7fdf9}
+.item.done-no{border-color:#f3c2c2;background:#fef7f7}
+.tip{background:#fff8e6;border-left:4px solid #e8930c;padding:9px 11px;border-radius:0 6px 6px 0;font-size:13px;margin:10px 0 14px}
+</style>
+</head>
+<body>
+
+<h1>乐伴 LeBan · 分阶段测试清单</h1>
+<p class="sub">按顺序做，前一阶段全过再往下。点"过/不过"，不通过会自动展开备注框。</p>
+
+<div class="bar">
+  <div class="stat">
+    <span id="s-all">0 / 0</span>
+    <span class="ok" id="s-ok">通过 0</span>
+    <span class="no" id="s-no">不通过 0</span>
+  </div>
+  <div class="prog"><i id="bar"></i></div>
+</div>
+
+<div class="tip">记录保存在本机浏览器里，关掉页面再打开不会丢。清空记录：长按标题 2 秒。</div>
+
+<div id="list"></div>
+
+<script>
+const DATA = [
+ {n:'阶段 0 · 静态检查（不通电）', d:'万用表通断档，USB 不插、SW1 断开', items:[
+   ['0.1','正极与负极不短路','万用表不响'],
+   ['0.2','九处地两两相通','都响'],
+   ['0.3','5V 与 3V3 不串压','不响'],
+   ['0.4','电池极性正确','正对正、负对负'],
+   ['0.5','一体板 B+/B− 未接反','正接 +，负接 −'],
+   ['0.6','每根线轻拉不松动','不掉不晃']
+ ]},
+ {n:'阶段 1 · 主控 + 屏幕', d:'只插 USB，其他模块不接', items:[
+   ['1.1','启动日志完整','出现 [复位原因] [纠偏] [转速] [静音]'],
+   ['1.2','开机动画','LeBan 字标 → 睁眼 → 笑脸'],
+   ['1.3','屏幕被识别','[OLED] addr=0x3C screenOK=1'],
+   ['1.4','待机动画正常','有呼吸、张望、眨眼，左上角有时间'],
+   ['1.5','串口 1 待机脸','大眼 + 平嘴 + 脸颊点'],
+   ['1.6','串口 2 吃药动画','药片飞入，结尾转开心脸'],
+   ['1.7','串口 3 活动脸','大笑 + 左右晃 + 速度线'],
+   ['1.8','串口 4 晚安脸','闭眼条 + Z + 星星'],
+   ['1.9','串口 5/6 回应脸','星星眼大笑 / 爱心眼微笑'],
+   ['1.10','串口 O 灭屏亮屏','灭屏后再发恢复'],
+   ['1.11','串口 C 大时钟','整屏数码管显示时间']
+ ]},
+ {n:'阶段 2 · 拍击按键', d:'按键跨侧两脚接 GPIO4 与信号地', items:[
+   ['2.1','待机短按 → 撒娇','串口 [TapOK]，进开心脸'],
+   ['2.2','约 4 秒后回待机','自动恢复平常脸'],
+   ['2.3','按住 3 秒 → 静音','[LongPress] 3秒长按 -> 静音切换'],
+   ['2.4','再按 3 秒 → 取消','静音解除'],
+   ['2.5','提醒中按一下 → 确认','提醒结束，进回应脸']
+ ]},
+ {n:'阶段 3 · 电机', d:'USB 测时转速调最低、只点动；持续转用电池', items:[
+   ['3.1','串口 F 前进','两轮同向向前'],
+   ['3.2','串口 B 后退','两轮同向向后'],
+   ['3.3','串口 L 左转','左慢右快，向左偏'],
+   ['3.4','串口 R 右转','右慢左快，向右偏'],
+   ['3.5','串口 S 停止','两轮停转'],
+   ['3.6','每方向 3 秒不重启','无 [复位原因] 9'],
+   ['3.7','手挡轮子 0.5 秒','松手后继续转，不重启'],
+   ['3.8','驱动板温度','温热正常，烫手不正常']
+ ]},
+ {n:'阶段 4 · 语音模块', d:'触发线、确认线、串口三条链路分开测', items:[
+   ['4.1','串口 V 试播','播"该吃药啦"，串口 [Voice] 触发'],
+   ['4.2','网页点吃药语音','同上'],
+   ['4.3','串口 M 静音后再 V','无播报、无日志；再 M 恢复'],
+   ['4.4','说"知道了"','串口 [VoiceAck]'],
+   ['4.5','说"小乐小乐"唤醒','回"我在呢"，无多余提示音'],
+   ['4.6','问"现在几点"','数值读法（二十三…），非逐位'],
+   ['4.7','串口 Z 时间诊断','距上次发帧 <1000ms'],
+   ['4.8','整点自动报时','需语音工程已配 CLK 命令']
+ ]},
+ {n:'阶段 5 · 手势传感器', d:'VL 与 INT 都悬空，SDA→GPIO8、SCL→GPIO9', items:[
+   ['5.1','芯片识别','[手势] chipID=0x9E'],
+   ['5.2','功能状态','OK(I2C 0x39) 悬停=1，基线/阈值合理'],
+   ['5.3','手掌停 0.3 秒','串口 [Prox]，进撒娇'],
+   ['5.4','快速划过不误触','不应触发（需保持 160ms）'],
+   ['5.5','提醒中悬停 → 确认','提醒结束，进回应脸']
+ ]},
+ {n:'阶段 6 · 电池与低电量', d:'100k+100k 分压中点接 GPIO0，下端接地', items:[
+   ['6.1','串口 E 电压','3700~4200mV，百分比合理'],
+   ['6.2','与万用表比对','差值 <100mV'],
+   ['6.3','串口 X 模拟低电','犯困脸 + 电池角标'],
+   ['6.4','再发 X 取消','回平常脸'],
+   ['6.5','只 USB 不接电池发 E','约 1000mV 且不触发低电量表情']
+ ]},
+ {n:'阶段 7 · 整体联调', d:'先开演示模式（网页 /auto1），重试变 6/10/15 秒', items:[
+   ['7.1','串口 T 触发提醒','语音 + 吃药动画 + [Trig]'],
+   ['7.2','5 秒反应窗','语音完静默 5 秒后才晃动'],
+   ['7.3','三轮重试','串口 [Retry] lv=2/3/4'],
+   ['7.4','三轮不理 → 漏接','失落脸 + 泪滴，串口记录'],
+   ['7.5','串口 P 统计','提醒次数与漏接记录正确'],
+   ['7.6','四条确认通道','拍击 / 语音"知道了" / 网页 / 悬停，都要能中断'],
+   ['7.7','网页三类提醒','/pill /run /moon 各自正确'],
+   ['7.8','网页行驶五个按钮','/f /b /l /r /s 正确'],
+   ['7.9','转速滑块','转速随滑块变化'],
+   ['7.10','同步手机时间','状态栏 ✓ 已同步 HH:MM'],
+   ['7.11','静音开关','生效且页面徽标同步'],
+   ['7.12','免打扰保存后重启','设置保留'],
+   ['7.13','串口 D 时间表','打印 6 条'],
+   ['7.14','改时间表后重启','修改保留']
+ ]},
+ {n:'阶段 8 · 回归测试', d:'验证"能跑一次"变成"能稳定跑"', items:[
+   ['8.1','断电 10 秒再上电','设置全保留，时间不回 8:00'],
+   ['8.2','连续触发 10 次','每次正常，不卡死不重启'],
+   ['8.3','待机 30 分钟','走时误差 <1 分钟，无重启'],
+   ['8.4','电机运转时悬停','手势仍能触发'],
+   ['8.5','播报时启动电机','不重启，语音不断'],
+   ['8.6','电池放到 3.4V 以下','犯困脸 + 角标，E 显示 LOW!'],
+   ['8.7','插 Type-C 充电','充电灯亮，整机可继续工作']
+ ]}
+];
+
+const KEY = 'leban_test_v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { state = {}; }
+
+const list = document.getElementById('list');
+
+DATA.forEach((stage, si) => {
+  const h = document.createElement('h2');
+  h.innerHTML = stage.n + '<small>' + stage.d + '</small>';
+  list.appendChild(h);
+
+  stage.items.forEach(([code, txt, std]) => {
+    const id = code;
+    const st = state[id] || {r: 0, note: ''};
+    const el = document.createElement('div');
+    el.className = 'item' + (st.r === 1 ? ' done-ok' : st.r === 2 ? ' done-no' : '');
+    el.innerHTML =
+      '<div class="row"><span class="code">' + code + '</span><div class="txt">' + txt + '</div></div>' +
+      '<div class="std">通过标准：' + std + '</div>' +
+      '<div class="ops">' +
+        '<button data-r="1">通过</button>' +
+        '<button data-r="2">不通过</button>' +
+      '</div>' +
+      '<textarea class="note' + (st.r === 2 || st.note ? ' show' : '') + '" placeholder="现象 / 备注（不通过请写清串口打印和屏幕表现）">' + (st.note || '') + '</textarea>';
+
+    const btns = el.querySelectorAll('.ops button');
+    const note = el.querySelector('.note');
+
+    btns.forEach(b => {
+      b.onclick = () => {
+        const r = +b.dataset.r;
+        const cur = state[id] || {r: 0, note: ''};
+        cur.r = (cur.r === r) ? 0 : r;
+        state[id] = cur;
+        save();
+        el.className = 'item' + (cur.r === 1 ? ' done-ok' : cur.r === 2 ? ' done-no' : '');
+        btns.forEach(x => x.classList.remove('act-ok', 'act-no'));
+        if (cur.r === 1) btns[0].classList.add('act-ok');
+        if (cur.r === 2) { btns[1].classList.add('act-no'); note.classList.add('show'); note.focus(); }
+        if (cur.r === 0) note.classList.remove('show');
+        updateStat();
+      };
+    });
+
+    note.oninput = () => {
+      const cur = state[id] || {r: 0, note: ''};
+      cur.note = note.value;
+      state[id] = cur;
+      save();
+    };
+
+    if (st.r === 1) btns[0].classList.add('act-ok');
+    if (st.r === 2) btns[1].classList.add('act-no');
+
+    list.appendChild(el);
+  });
+});
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function updateStat() {
+  let all = 0, ok = 0, no = 0;
+  DATA.forEach(s => s.items.forEach(([code]) => {
+    all++;
+    const r = (state[code] || {}).r || 0;
+    if (r === 1) ok++;
+    if (r === 2) no++;
+  }));
+  document.getElementById('s-all').textContent = (ok + no) + ' / ' + all;
+  document.getElementById('s-ok').textContent = '通过 ' + ok;
+  document.getElementById('s-no').textContent = '不通过 ' + no;
+  document.getElementById('bar').style.width = (all ? ((ok + no) / all * 100) : 0) + '%';
+}
+updateStat();
+
+let pressTimer = null;
+document.querySelector('h1').addEventListener('touchstart', () => {
+  pressTimer = setTimeout(() => {
+    if (confirm('清空全部测试记录？')) {
+      state = {}; save();
+      location.reload();
+    }
+  }, 2000);
+});
+document.querySelector('h1').addEventListener('touchend', () => clearTimeout(pressTimer));
+document.querySelector('h1').addEventListener('mousedown', () => {
+  pressTimer = setTimeout(() => {
+    if (confirm('清空全部测试记录？')) {
+      state = {}; save();
+      location.reload();
+    }
+  }, 2000);
+});
+document.querySelector('h1').addEventListener('mouseup', () => clearTimeout(pressTimer));
+</script>
+</body>
+</html>

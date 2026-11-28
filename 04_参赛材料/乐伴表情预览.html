@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乐伴 LeBan · 表情预览</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden}
+body{margin:0;background:#0b0f14;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+     padding:16px 14px 28px;text-align:center}
+h1{margin:0 0 2px;font-size:18px;font-weight:500;letter-spacing:.5px;color:#dff3ff}
+.sub{margin:0 0 14px;font-size:12px;color:#7d8899}
+.screen{width:100%;max-width:380px;margin:0 auto;background:#000;border-radius:14px;
+        border:2px solid #1f2937;box-shadow:0 0 0 6px #0f141b,0 8px 24px rgba(0,0,0,.6);padding:8px}
+canvas{width:100%;height:auto;aspect-ratio:2/1;display:block;border-radius:8px;image-rendering:pixelated}
+.name{margin:14px auto 12px;font-size:15px;color:#9fe8ff;min-height:22px}
+.btns{width:100%;max-width:380px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{background:#161d26;border:1px solid #263241;color:#c8d4e0;font-size:14px;
+       padding:12px 6px;border-radius:10px;font-family:inherit;cursor:pointer;transition:all .12s;min-width:0}
+button:active{transform:scale(.97);background:#1d2735}
+button.on{background:#0e2b3d;border-color:#2b8fb8;color:#8fe4ff;box-shadow:0 0 0 1px #1c6d8c inset}
+.tip{width:100%;max-width:380px;margin:16px auto 0;font-size:12px;line-height:1.7;color:#6b7684;word-break:break-word}
+</style>
+</head>
+<body>
+<h1>乐伴 LeBan</h1>
+<p class="sub">OLED 128 × 64 表情预览</p>
+
+<div class="screen"><canvas id="cv" width="128" height="64"></canvas></div>
+<div class="name" id="name">平常脸（待机）</div>
+<div class="btns" id="btns"></div>
+<p class="tip">这是按固件实际像素坐标还原的预览，手机上看到的效果就是你 OLED 上会显示的样子。</p>
+
+<script>
+const W = 128, H = 64;
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const buf = new Uint8Array(W * H);
+const img = ctx.createImageData(W, H);
+const ON = [215, 238, 255];
+
+function clearBuf() { buf.fill(0); }
+
+function px(x, y, c = 1) {
+  x |= 0; y |= 0;
+  if (x < 0 || x > W - 1 || y < 0 || y > H - 1) return;
+  buf[y * W + x] = c ? 1 : 0;
+}
+
+function rect(x, y, w, h, c = 1) {
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) px(x + i, y + j, c);
+}
+
+function line(x0, y0, x1, y1, c = 1) {
+  x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
+  let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+  let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    px(x0, y0, c);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+function circle(cx, cy, r, c = 1) {
+  for (let dy = -r; dy <= r; dy++) {
+    const dx = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+    rect(cx - dx, cy + dy, 2 * dx + 1, 1, c);
+  }
+}
+
+function ellipse(cx, cy, rx, ry, c = 1) {
+  for (let dy = -ry; dy <= ry; dy++) {
+    const dx = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))));
+    rect(cx - dx, cy + dy, 2 * dx + 1, 1, c);
+  }
+}
+
+function heart(cx, cy, r) {
+  const cr = Math.floor(r / 2) + 1;
+  circle(cx - Math.floor(r / 2), cy - Math.floor(r / 3), cr, 1);
+  circle(cx + Math.floor(r / 2), cy - Math.floor(r / 3), cr, 1);
+  for (let y = -2; y <= r - 2; y++) {
+    const hw = r - 2 - y;
+    if (hw > 0) rect(cx - hw, cy + y, 2 * hw, 1, 1);
+  }
+}
+
+function sparkle(cx, cy, r) {
+  for (let y = -r; y <= r; y++) {
+    const t = r - Math.abs(y), hw = Math.floor((t * t) / r);
+    if (hw > 0) rect(cx - hw, cy + y, 2 * hw, 1, 1);
+  }
+  for (let x = -r; x <= r; x++) {
+    const t = r - Math.abs(x), hh = Math.floor((t * t) / r);
+    if (hh > 0) rect(cx + x, cy - hh, 1, 2 * hh, 1);
+  }
+  rect(cx - 2, cy - 2, 5, 5, 1);
+}
+
+function capsule(cx, cy, len, r, c) {
+  circle(cx - Math.floor(len / 2), cy, r, c);
+  circle(cx + Math.floor(len / 2), cy, r, c);
+  rect(cx - Math.floor(len / 2), cy - r, len + 1, 2 * r + 1, c);
+}
+
+function pill(cx, cy, w, h) {
+  const r = Math.floor(h / 2), seg = w - 2 * r;
+  capsule(cx, cy, seg + 2, r + 1, 0);
+  capsule(cx, cy, seg, r, 1);
+  line(cx, cy - r, cx, cy + r, 0);
+  line(cx + 1, cy - r, cx + 1, cy + r, 0);
+}
+
+const DIG7 = [
+  [0x0E,0x11,0x13,0x15,0x19,0x11,0x0E],
+  [0x04,0x0C,0x04,0x04,0x04,0x04,0x0E],
+  [0x0E,0x11,0x01,0x02,0x04,0x08,0x1F],
+  [0x1F,0x02,0x04,0x02,0x01,0x11,0x0E],
+  [0x02,0x06,0x0A,0x12,0x1F,0x02,0x02],
+  [0x1F,0x10,0x1E,0x01,0x01,0x11,0x0E],
+  [0x06,0x08,0x10,0x1E,0x11,0x11,0x0E],
+  [0x1F,0x01,0x02,0x04,0x08,0x08,0x08],
+  [0x0E,0x11,0x11,0x0E,0x11,0x11,0x0E],
+  [0x0E,0x11,0x11,0x0F,0x01,0x02,0x0C],
+  [0x00,0x04,0x00,0x00,0x04,0x00,0x00]
+];
+
+function glyph(x0, y0, g, s) {
+  for (let r = 0; r < 7; r++)
+    for (let b = 0; b < 5; b++)
+      if (g[r] & (0x10 >> b)) rect(x0 + b * s, y0 + r * s, s, s, 1);
+}
+
+function stampTime() {
+  const d = new Date();
+  const t = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    const g = c === ':' ? DIG7[10] : DIG7[+c];
+    if (g) glyph(i * 6, 0, g, 1);
+  }
+}
+
+const SEG7 = [0x7E,0x30,0x6D,0x79,0x33,0x5B,0x5F,0x70,0x7F,0x6F,0x00];
+function seg7(x0, yo, ch) {
+  const DW = 24, DH = 48, DT = 8;
+  if (ch === ':') {
+    rect(x0 + 2, yo + 10, 8, 8, 1);
+    rect(x0 + 2, yo + 30, 8, 8, 1);
+    return;
+  }
+  const n = +ch;
+  if (isNaN(n)) return;
+  const m = SEG7[n];
+  if (m & 0x40) rect(x0 + 2, yo, DW - 4, DT, 1);
+  if (m & 0x20) rect(x0 + DW - DT, yo + 2, DT, DH / 2 - 4, 1);
+  if (m & 0x10) rect(x0 + DW - DT, yo + DH / 2 + 2, DT, DH / 2 - 4, 1);
+  if (m & 0x08) rect(x0 + 2, yo + DH - DT, DW - 4, DT, 1);
+  if (m & 0x04) rect(x0, yo + DH / 2 + 2, DT, DH / 2 - 4, 1);
+  if (m & 0x02) rect(x0, yo + 2, DT, DH / 2 - 4, 1);
+  if (m & 0x01) rect(x0 + 2, yo + DH / 2 - DT / 2, DW - 4, DT, 1);
+}
+
+function drawClockBig() {
+  clearBuf();
+  const d = new Date();
+  const t = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  let x = (128 - (24 * 4 + 12 + 3 * 4)) / 2;
+  for (const ch of t) {
+    seg7(x, 8, ch);
+    x += (ch === ':' ? 12 : 24) + 3;
+  }
+}
+
+function eyeSized(ex, ey, ew, eh, dx, dy, blink, pupil = 10, lid = 0) {
+  if (blink) { rect(ex, ey + eh / 2 - 4, ew, 8, 1); return; }
+  rect(ex, ey, ew, eh, 1);
+  rect(ex + ew / 2 - pupil / 2 + dx, ey + eh / 2 - pupil / 2 + dy, pupil, pupil, 0);
+  if (lid > 0) rect(ex, ey, ew, lid, 0);
+}
+
+function eyeHappyBold(ex, ey, ew) {
+  for (let o = 0; o < 4; o++) {
+    line(ex, ey + 22 + o, ex + ew / 2 - 1, ey + 6 + o, 1);
+    line(ex + ew / 2 - 1, ey + 6 + o, ex + ew - 1, ey + 22 + o, 1);
+  }
+}
+
+function mouthFlat(yOff) {
+  line(54, 52 + yOff, 74, 52 + yOff, 1);
+  line(54, 53 + yOff, 74, 53 + yOff, 1);
+}
+
+function mouthSmile(yOff, big) {
+  if (big) {
+    line(48, 48 + yOff, 64, 58 + yOff, 1);
+    line(64, 58 + yOff, 80, 48 + yOff, 1);
+    line(48, 49 + yOff, 64, 59 + yOff, 1);
+    line(64, 59 + yOff, 80, 49 + yOff, 1);
+  } else {
+    line(54, 50 + yOff, 64, 56 + yOff, 1);
+    line(64, 56 + yOff, 74, 50 + yOff, 1);
+    line(54, 51 + yOff, 64, 57 + yOff, 1);
+    line(64, 57 + yOff, 74, 51 + yOff, 1);
+  }
+}
+
+function mouthSmileBold(yOff) {
+  for (let o = 0; o < 4; o++) {
+    line(54, 50 + o + yOff, 64, 56 + o + yOff, 1);
+    line(64, 56 + o + yOff, 74, 50 + o + yOff, 1);
+  }
+}
+
+function cheeks(yOff) {
+  rect(22, 52 + yOff, 2, 2, 1);
+  rect(102, 52 + yOff, 2, 2, 1);
+}
+
+function mouthOpen() {
+  ellipse(64, 64, 38, 25, 1);
+  ellipse(64, 64, 37, 24, 0);
+}
+
+function mouthHalf() {
+  ellipse(64, 66, 28, 19, 1);
+  ellipse(64, 66, 27, 18, 0);
+}
+
+function eyeSleep(ex, ey, moreClosed) {
+  const EW = 32, EH = 42;
+  const barH = moreClosed ? 12 : 10;
+  const barY = ey + Math.floor(EH / 2) - Math.floor(barH / 2);
+  rect(ex, barY, EW, barH, 1);
+  circle(ex, barY + Math.floor(barH / 2), Math.floor(barH / 2), 1);
+  circle(ex + EW - 1, barY + Math.floor(barH / 2), Math.floor(barH / 2), 1);
+}
+
+function drawZ(x, y) {
+  line(x, y, x + 12, y, 1);
+  line(x + 12, y, x, y + 10, 1);
+  line(x, y + 10, x + 12, y + 10, 1);
+}
+
+function smallStar(x, y) {
+  px(x + 1, y); px(x, y + 1); px(x + 1, y + 1); px(x + 2, y + 1); px(x + 1, y + 2);
+}
+
+function lowBat() {
+  const x0 = 117, y0 = 2;
+  rect(x0 + 3, y0 - 2, 4, 2, 1);
+  rect(x0, y0, 10, 16, 1);
+  rect(x0 + 2, y0 + 2, 6, 12, 0);
+  rect(x0 + 3, y0 + 8, 4, 6, 1);
+}
+
+function idleFace(mood, dx, dy, blink, yOff, tilt, chk, lid, showTime) {
+  clearBuf();
+  if (mood === 1) {
+    eyeHappyBold(18, 8 + yOff, 28);
+    eyeHappyBold(82, 8 + yOff, 28);
+    mouthSmileBold(yOff);
+  } else {
+    eyeSized(12, 8 + yOff + tilt, 36, 40, dx, dy, blink, 12, lid);
+    eyeSized(80, 8 + yOff - tilt, 36, 40, dx, dy, blink, 12, lid);
+    mouthFlat(yOff);
+  }
+  if (chk) cheeks(yOff);
+  if (showTime) stampTime();
+}
+
+const MED_PX = [106,100,94,88,82,76,72,68,64,64];
+const MED_PY = [57,56,56,56,56,55,55,55,56,56];
+const MED_EDX = [7,6,5,4,3,2,1,1,0,0,0,0];
+const MED_EDY = [3,3,4,4,5,5,6,6,6,6,6,6];
+
+function medFace(f) {
+  clearBuf();
+  if (f >= 11) {
+    eyeHappyBold(18, 8, 28);
+    eyeHappyBold(82, 8, 28);
+    mouthSmileBold(0);
+  } else {
+    eyeSized(18, 8, 28, 28, MED_EDX[f], MED_EDY[f], false, 10, 0);
+    eyeSized(82, 8, 28, 28, MED_EDX[f], MED_EDY[f], false, 10, 0);
+    if (f <= 2) mouthSmile(0, false);
+    else if (f <= 4) mouthHalf();
+    else if (f <= 9) mouthOpen();
+    else mouthHalf();
+    if (f <= 9) pill(MED_PX[f], MED_PY[f], 30, 13);
+  }
+  stampTime();
+}
+
+function sleepFace(f) {
+  clearBuf();
+  const yOff = f === 1 ? 1 : 0;
+  eyeSleep(16, 8 + yOff, f === 2);
+  eyeSleep(80, 8 + yOff, f === 2);
+  line(58, 54 + yOff, 70, 54 + yOff, 1);
+  line(58, 55 + yOff, 70, 55 + yOff, 1);
+  drawZ(90 + f * 6, 10 - f * 4);
+  if (f === 1) smallStar(24, 10);
+  else if (f === 2) smallStar(116, 50);
+  stampTime();
+}
+
+function missFace(f) {
+  clearBuf();
+  const yOff = f ? 1 : 0;
+  eyeSized(18, 8 + yOff, 28, 30, 0, 7, false, 10, 17);
+  eyeSized(82, 8 + yOff, 28, 30, 0, 7, false, 10, 17);
+  line(54, 57 + yOff, 64, 51 + yOff, 1);
+  line(64, 51 + yOff, 74, 57 + yOff, 1);
+  line(54, 58 + yOff, 64, 52 + yOff, 1);
+  line(64, 52 + yOff, 74, 58 + yOff, 1);
+  rect(30, 44 + yOff + f * 2, 4, 6, 1);
+  stampTime();
+}
+
+function sleepyFace(f) {
+  clearBuf();
+  const lid = f ? 33 : 29;
+  eyeSized(12, 12, 40, 42, 0, 15, false, 10, lid);
+  eyeSized(76, 12, 40, 42, 0, 15, false, 10, lid);
+  line(54, 58, 74, 58, 1);
+  line(54, 59, 74, 59, 1);
+  stampTime();
+}
+
+function respondFace(f, star) {
+  clearBuf();
+  const yOff = f ? 1 : 0;
+  if (star) {
+    sparkle(32, 30 + yOff, f === 0 ? 13 : 11);
+    sparkle(96, 30 + yOff, f === 0 ? 11 : 13);
+  } else {
+    heart(32, 30 + yOff, f === 0 ? 13 : 11);
+    heart(96, 30 + yOff, f === 0 ? 11 : 13);
+  }
+  mouthSmile(yOff, star);
+  cheeks(yOff);
+  stampTime();
+}
+
+function activeFace(f) {
+  clearBuf();
+  const sway = f ? 3 : -3;
+  eyeHappyBold(18 + sway, 8, 28);
+  eyeHappyBold(82 + sway, 8, 28);
+  for (let o = 0; o < 4; o++) {
+    line(54 + sway, 50 + o, 64 + sway, 56 + o, 1);
+    line(64 + sway, 56 + o, 74 + sway, 50 + o, 1);
+  }
+  rect(22 + sway, 52, 2, 2, 1);
+  rect(102 + sway, 52, 2, 2, 1);
+  const L0 = [6, 10, 6], L1 = [10, 6, 10];
+  for (let i = 0; i < 3; i++) {
+    const y = 24 + i * 9;
+    const len = f ? L1[i] : L0[i];
+    line(2, y, 2 + len, y, 1);
+    line(125, y, 125 - len, y, 1);
+  }
+  stampTime();
+}
+
+let mode = 'idle';
+let blinkOn = false, nextBlink = 2000, blinkEndAt = 0, blinkTwice = false;
+let glance = 0, nextGlance = 0;
+
+function idleAuto(t) {
+  const BREATH = [0, 1, 2, 1];
+  const yOff = BREATH[Math.floor(t / 1000) % 4];
+  const tp = t % 12000;
+  const tilt = tp < 2000 ? 2 : (tp >= 6000 && tp < 8000 ? -2 : 0);
+  if (t >= nextGlance) {
+    nextGlance = t + 2400 + Math.random() * 3600;
+    glance = Math.floor(Math.random() * 5);
+  }
+  const GX = [0, -10, 10, 0, -9], GY = [0, 0, 0, -9, 7];
+  if (!blinkOn && t >= nextBlink) {
+    blinkOn = true; blinkEndAt = t + 140; blinkTwice = Math.random() < 0.2;
+  }
+  if (blinkOn && t >= blinkEndAt) {
+    blinkOn = false;
+    if (blinkTwice) { blinkTwice = false; nextBlink = t + 130; }
+    else nextBlink = t + 1800 + Math.random() * 3700;
+  }
+  idleFace(0, GX[glance], GY[glance], blinkOn, yOff, tilt, true, 0, true);
+}
+
+function renderFrame(t) {
+  switch (mode) {
+    case 'idle': idleAuto(t); break;
+    case 'smile': idleFace(1, 0, 0, false, Math.floor(t / 650) & 1, 0, true, 0, false); break;
+    case 'med': {
+      const a = 140, h = 200, cyc = 11 * a + 4 * h;
+      const p = t % cyc;
+      medFace(p < 11 * a ? Math.floor(p / a) : 11 + Math.floor((p - 11 * a) / h));
+      break;
+    }
+    case 'active': activeFace(Math.floor(t / 500) % 2); break;
+    case 'sleep': sleepFace(Math.floor(t / 900) % 3); break;
+    case 'miss': missFace(Math.floor(t / 700) % 2); break;
+    case 'sleepy': sleepyFace(Math.floor(t / 600) % 6); break;
+    case 'thumb': respondFace(Math.floor(t / 400) % 2, true); break;
+    case 'heart': respondFace(Math.floor(t / 400) % 2, false); break;
+    case 'lowbat': {
+      sleepyFace(Math.floor(t / 600) % 6);
+      lowBat();
+      break;
+    }
+    case 'clock': drawClockBig(); break;
+  }
+  paint();
+}
+
+function paint() {
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (buf[y * W + x]) {
+        img.data[i] = ON[0]; img.data[i + 1] = ON[1]; img.data[i + 2] = ON[2];
+      } else {
+        img.data[i] = 0; img.data[i + 1] = 0; img.data[i + 2] = 0;
+      }
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+const LIST = [
+  ['idle', '平常脸（待机）'],
+  ['smile', '笑脸 / 撒娇'],
+  ['med', '吃药提醒'],
+  ['active', '活动提醒'],
+  ['sleep', '晚安提醒'],
+  ['miss', '漏接 / 失落'],
+  ['sleepy', '犯困（低电量）'],
+  ['thumb', '点赞（星星眼）'],
+  ['heart', '爱心眼'],
+  ['lowbat', '低电量角标'],
+  ['clock', '整屏大时钟']
+];
+
+const btns = document.getElementById('btns');
+const nameEl = document.getElementById('name');
+LIST.forEach(([key, label], idx) => {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.onclick = () => {
+    mode = key;
+    if (key === 'idle') { blinkOn = false; nextBlink = performance.now() + 2000; }
+    nameEl.textContent = label;
+    [...btns.children].forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  };
+  if (key === 'idle') b.classList.add('on');
+  btns.appendChild(b);
+});
+
+mode = 'idle';
+const hashMode = (location.hash || '').replace('#', '');
+if (hashMode && LIST.some(x => x[0] === hashMode)) {
+  mode = hashMode;
+  const idx = LIST.findIndex(x => x[0] === hashMode);
+  nameEl.textContent = LIST[idx][1];
+  [...btns.children].forEach((x, i) => x.classList.toggle('on', i === idx));
+}
+
+let t0 = performance.now();
+function loop(now) {
+  renderFrame(now - t0);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乐伴 LeBan · 产品需求文档（PRD）v0.1</title>
+<meta name="description" content="乐伴 LeBan 确认式用药提醒陪伴机器人产品需求文档：产品契约、范围、角色与状态、功能需求、共享规则、边界与待定事项。">
+<style>
+  :root{
+    --ink:#1b2528;
+    --muted:#5f6b6d;
+    --line:#e2ddd2;
+    --paper:#f4f1ea;
+    --card:#ffffff;
+    --accent:#0e7c66;
+    --accent-soft:#e6f4ef;
+    --accent-line:#b9dfd3;
+    --warm:#a86a12;
+    --warm-soft:#fdf4e3;
+    --dark:#13201d;
+    --dark-2:#1b2c28;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(20,30,28,.04),0 12px 32px rgba(20,30,28,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    font-size:15px;line-height:1.75;letter-spacing:.01em;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .print-btn{
+    position:fixed;right:22px;bottom:22px;z-index:20;
+    background:var(--accent);color:#fff;border:none;border-radius:999px;
+    padding:11px 18px;font-size:13px;font-family:inherit;cursor:pointer;
+    box-shadow:0 10px 24px rgba(14,124,102,.28);
+  }
+  .print-btn:hover{background:#0a6755}
+  .layout{
+    display:grid;grid-template-columns:238px minmax(0,1fr);gap:34px;
+    max-width:1360px;margin:0 auto;padding:32px 28px 90px;
+  }
+  .sidebar{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-right:4px}
+  .brand{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:0 8px}
+  .brand-mark{
+    width:38px;height:38px;border-radius:11px;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:.04em;
+  }
+  .brand strong{display:block;font-size:15px;line-height:1.3}
+  .brand small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+  .toc{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line);padding-left:6px}
+  .toc a{
+    display:block;padding:5px 9px;border-left:2px solid transparent;color:var(--muted);
+    text-decoration:none;font-size:13.5px;border-radius:0 6px 6px 0;line-height:1.45;
+  }
+  .toc a:hover{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent)}
+  .toc .sub{padding-left:21px;font-size:12.5px}
+  .toc .group{margin-top:10px;font-size:11px;letter-spacing:.14em;color:#9aa5a0;text-transform:uppercase;padding:0 9px}
+  main{min-width:0}
+  .hero{
+    background:linear-gradient(135deg,#13201d 0%,#1b302b 58%,#20443b 100%);
+    color:#eef7f3;border-radius:24px;padding:44px 44px 38px;position:relative;overflow:hidden;
+    box-shadow:0 20px 50px rgba(19,32,29,.18);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  .hero-kicker{position:relative;font-size:11.5px;letter-spacing:.2em;color:#8fd8c4;font-weight:700}
+  .hero h1{position:relative;margin:12px 0 2px;font-size:40px;line-height:1.15;letter-spacing:-.01em}
+  .hero-sub{position:relative;margin:0;font-size:18px;color:#d6ece4}
+  .hero-desc{position:relative;margin:16px 0 0;max-width:720px;font-size:14.5px;color:#b9d6cc;line-height:1.8}
+  .hero-meta{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .hero-meta span{
+    font-size:12px;color:#d6ece4;border:1px solid rgba(169,255,225,.25);
+    background:rgba(169,255,225,.08);padding:3px 10px;border-radius:999px;
+  }
+  .hero-foot{position:relative;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px;color:#9db4ad}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;margin:22px 0;box-shadow:var(--shadow);
+  }
+  .card.tight{padding:24px 26px}
+  .section{margin-top:46px;scroll-margin-top:24px}
+  .eyebrow{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800}
+  h2{font-size:27px;line-height:1.35;margin:8px 0 6px;letter-spacing:-.01em}
+  h3{font-size:18px;margin:28px 0 10px}
+  h4{font-size:16px;margin:18px 0 8px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:5px 0}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+  th,td{padding:11px 13px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  th{background:#f8f5ef;font-weight:700;color:#37423f;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:#fcfbf8}
+  .chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .chip-p0{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+  .chip-p1{background:#eef0f4;color:#4b5563;border:1px solid #d7dbe3}
+  .chip-tbd{background:var(--warm-soft);color:var(--warm);border:1px solid #f0d9ae}
+  .summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+  .summary-item{background:#fbfaf6;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+  .summary-item b{display:block;font-size:12.5px;color:var(--accent);margin-bottom:2px;letter-spacing:.03em}
+  .note{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:12px;padding:14px 16px;font-size:14px;margin:14px 0}
+  .warn{background:var(--warm-soft);border:1px solid #f0d9ae;border-radius:12px;padding:14px 16px;font-size:14px;margin:14px 0}
+  .rule{background:#f7faf9;border-left:3px solid var(--accent);padding:10px 14px;font-size:14px;margin:12px 0}
+  .fr{
+    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:14px;padding:24px 26px;margin:18px 0;box-shadow:var(--shadow);scroll-margin-top:24px;
+  }
+  .fr.p1{border-left-style:dashed;border-left-color:#9aa5a0}
+  .fr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .fr-id{font-family:"Courier New",monospace;font-size:12px;font-weight:700;background:#eef5f2;color:var(--accent);padding:2px 8px;border-radius:6px;letter-spacing:.04em}
+  .fr h3{margin:0;font-size:18px}
+  .fr-row{display:grid;grid-template-columns:88px 1fr;gap:14px;padding:11px 0;border-top:1px dashed #e8e3d9}
+  .fr-row:first-of-type{border-top:none}
+  .fr-label{font-size:13px;font-weight:700;color:var(--accent)}
+  .fr-text{font-size:14.5px}
+  .fr-text ul{margin:4px 0;padding-left:20px}
+  .diagram{margin:16px 0 6px;padding:14px;background:#fbfaf6;border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+  .diagram svg{display:block;width:100%;height:auto;min-width:620px}
+  .diagram figcaption{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center}
+  .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:22px 0 10px;position:relative}
+  .timeline::before{content:"";position:absolute;left:8%;right:8%;top:9px;height:2px;background:linear-gradient(90deg,var(--accent),#c9a45c)}
+  .tl-item{position:relative;padding:28px 10px 0;text-align:center}
+  .tl-dot{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 0 0 4px #fff}
+  .tl-time{font-weight:800;font-size:13px;color:var(--accent)}
+  .tl-title{font-weight:700;font-size:14px;margin-top:2px}
+  .tl-desc{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .demo{background:var(--dark);color:#eaf6f1;border-radius:18px;padding:26px;margin:24px 0;box-shadow:0 20px 40px rgba(19,32,29,.18);scroll-margin-top:24px}
+  .demo h3{color:#fff;margin:0 0 4px}
+  .demo .muted{color:#9db4ad}
+  .demo-body{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:24px;margin-top:18px;align-items:start}
+  .device{background:#0b1512;border:1px solid #2a3b36;border-radius:18px;padding:16px;box-shadow:inset 0 0 40px rgba(0,255,200,.05)}
+  .device-screen{background:#07100d;border-radius:10px;padding:10px;border:1px solid #22332e}
+  #oled{width:100%;aspect-ratio:2/1;display:block;image-rendering:pixelated;background:#07100d;border-radius:4px}
+  #oled.invert{filter:invert(1)}
+  .device-caption{font-family:"Courier New",monospace;font-size:12px;color:#8fd8c4;text-align:center;margin-top:10px;letter-spacing:.04em}
+  .demo-controls{min-width:0}
+  .demo-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .demo button{
+    background:#1d332d;color:#eaf6f1;border:1px solid #34564c;border-radius:10px;
+    padding:11px 10px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.15s;line-height:1.4;
+  }
+  .demo button:hover{background:#26463d;border-color:#4e8b79}
+  .demo button:disabled{opacity:.4;cursor:not-allowed}
+  .demo button.ghost{background:transparent;border-style:dashed}
+  .demo-status{background:#10211c;border:1px solid #2a463e;border-radius:10px;padding:11px 13px;font-size:13.5px;margin-top:10px;min-height:20px;color:#bfe7da}
+  .demo-log{margin:10px 0 0;padding:0;list-style:none;font-size:12.5px;color:#8fb4a8}
+  .demo-log li{padding:3px 0;border-bottom:1px dashed #223a33}
+  .demo-log li:last-child{border-bottom:none}
+  .demo-toggles{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#b9d6cc;margin-top:12px}
+  .demo-toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .demo-select{font-size:13px;color:#b9d6cc;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .demo-select select{background:#1d332d;color:#eaf6f1;border:1px solid #34564c;border-radius:8px;padding:6px 8px;font-family:inherit}
+  .demo-warn{color:#f2c97d;font-size:12.5px;margin-top:6px;display:block}
+  .footer{margin-top:48px;padding:24px 4px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  .footer p{margin:4px 0}
+  @media(max-width:1040px){
+    .layout{grid-template-columns:1fr;gap:18px;padding:20px 16px 80px}
+    .sidebar{position:static;max-height:none;order:0}
+    .toc{flex-direction:row;flex-wrap:wrap;border-left:none;padding-left:0;gap:4px}
+    .toc a{border-left:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
+    .toc .sub{display:none}
+    .toc .group{display:none}
+    .hero{padding:32px 26px 28px}
+    .hero h1{font-size:32px}
+  }
+  @media(max-width:820px){
+    .demo-body{grid-template-columns:1fr}
+    .demo-buttons{grid-template-columns:repeat(2,1fr)}
+    .summary-grid{grid-template-columns:1fr}
+    .fr-row{grid-template-columns:1fr;gap:4px}
+    .card{padding:24px 20px}
+    .fr{padding:20px}
+  }
+  @media(max-width:760px){
+    .timeline{grid-template-columns:1fr;gap:10px}
+    .timeline::before{left:9px;right:auto;top:0;bottom:0;width:2px;height:auto}
+    .tl-item{text-align:left;padding:0 0 0 34px}
+    .tl-dot{left:2px;top:4px;transform:none}
+  }
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff;font-size:11.5pt;line-height:1.65}
+    .sidebar,.print-btn,.demo-controls,.demo-toggles,.demo-select,.demo-log{display:none!important}
+    .layout{display:block;padding:0;max-width:none}
+    .hero{box-shadow:none;border-radius:0;padding:20px 0 18px;background:#fff;color:#111;border-bottom:2px solid #0e7c66}
+    .hero::after{display:none}
+    .hero h1{color:#111;font-size:28pt}
+    .hero-sub{color:#333}
+    .hero-desc,.hero-foot{color:#444}
+    .hero-meta span{color:#333;border-color:#bbb;background:#f5f5f5}
+    .card,.fr,.demo{box-shadow:none;break-inside:avoid}
+    .demo{background:#fff;color:#111;border:1px solid #ccc}
+    .demo .muted,.device-caption,.demo-status{color:#333}
+    .demo-status{background:#f7f7f7;border-color:#ddd}
+    .device{background:#fff;border-color:#ccc}
+    .table-wrap{overflow:visible}
+    table{min-width:0}
+    .diagram svg{min-width:0}
+    a{color:inherit;text-decoration:none}
+    .section{break-before:auto}
+  }
+</style>
+</head>
+<body>
+<button class="print-btn" type="button" onclick="window.print()">打印 / 导出 PDF</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">LB</span>
+      <div>
+        <strong>乐伴 LeBan</strong>
+        <small>产品需求文档 · v0.1</small>
+      </div>
+    </div>
+    <nav class="toc" aria-label="文档目录">
+      <a href="#summary">一页看懂</a>
+      <div class="group">01 产品定义</div>
+      <a href="#s1">产品定义与背景</a>
+      <a class="sub" href="#s1-1">问题与用户</a>
+      <a class="sub" href="#s1-3">产品契约</a>
+      <a class="sub" href="#s1-4">形态与交互面</a>
+      <a class="sub" href="#s1-5">设计原则</a>
+      <a class="sub" href="#s1-6">关键设计决策</a>
+      <div class="group">02 范围</div>
+      <a href="#s2">范围与最小闭环</a>
+      <a class="sub" href="#s2-2">P0 必须</a>
+      <a class="sub" href="#s2-3">P1 支持</a>
+      <a class="sub" href="#s2-4">明确不做</a>
+      <div class="group">03 角色与状态</div>
+      <a href="#s3">角色、对象与状态</a>
+      <a class="sub" href="#s3-1">角色与权限</a>
+      <a class="sub" href="#s3-3">状态机</a>
+      <div class="group">04 功能需求</div>
+      <a href="#s4">功能需求</a>
+      <a class="sub" href="#fr-remind">提醒与确认</a>
+      <a class="sub" href="#demo">核心闭环演示</a>
+      <a class="sub" href="#fr-idle">待机与设置</a>
+      <a class="sub" href="#fr-record">记录与可靠性</a>
+      <a class="sub" href="#fr-p1">P1 支持能力</a>
+      <div class="group">05 共享规则</div>
+      <a href="#s5">共享规则</a>
+      <a class="sub" href="#s5-1">时间与调度</a>
+      <a class="sub" href="#s5-2">强度分级</a>
+      <a class="sub" href="#s5-4">优先级矩阵</a>
+      <a class="sub" href="#s5-5">统计口径</a>
+      <a class="sub" href="#s5-6">持久化</a>
+      <div class="group">06 边界</div>
+      <a href="#s6">边界与异常</a>
+      <a href="#s7">待定事项</a>
+      <a href="#s8">术语</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="hero-kicker">PRODUCT REQUIREMENTS DOCUMENT · v0.1</div>
+      <h1>乐伴 LeBan</h1>
+      <p class="hero-sub">确认式用药提醒陪伴机器人 · 产品需求文档</p>
+      <p class="hero-desc">把“提醒”从单向播报，变成“提醒—确认—升级—记录”的闭环。核心链路不依赖手机、App 与网络；老人用拍击、语音或手掌悬停完成确认，照护者用浏览器查看记录。</p>
+      <div class="hero-meta">
+        <span>2026-11-18</span>
+        <span>评审稿</span>
+        <span>对齐固件 v3.6-gesture</span>
+        <span>结构 v8.16</span>
+        <span>第六届“仁爱杯”配套</span>
+      </div>
+      <div class="hero-foot">编制：廖志强 · 民政职业大学 康复工程学院 · 康复辅助器具技术</div>
+    </header>
+
+    <section class="card" id="summary" style="margin-top:-20px;position:relative;z-index:2">
+      <div class="eyebrow">一页看懂</div>
+      <div class="summary-grid">
+        <div class="summary-item"><b>主用户</b>独居或与家人分住的慢病老人；场景是床头、餐桌的每日服药提醒。</div>
+        <div class="summary-item"><b>核心闭环</b>到点提醒 → 老人确认 → 未确认升级 → 记录结果。</div>
+        <div class="summary-item"><b>老人确认</b>拍击、说“知道了”、手掌悬停；照护者可在网页确认。</div>
+        <div class="summary-item"><b>升级节奏</b>首次 + 1/3/5 分钟三级重试；三级重试后仍未确认记漏接，不无限报警。</div>
+        <div class="summary-item"><b>底线</b>断网可用、掉电保存、无摄像头、不配药、不替代医嘱。</div>
+        <div class="summary-item"><b>不在本版本</b>手机 App、云端推送、机构后台、视频监控、跌倒检测。</div>
+      </div>
+    </section>
+
+    <section class="section" id="s1">
+      <div class="eyebrow">01 / 产品定义</div>
+      <h2>产品定义与背景</h2>
+
+      <h3 id="s1-1">1.1 问题与用户</h3>
+      <p>独居或与家人分住的慢病老人，需要每天在固定时间服药。现有提醒工具大多停在“发出声音”：闹钟响了被划掉，药盒响完无人确认，家属事后也不知道老人到底有没有回应。</p>
+      <p>这类老人往往同时面对三种能力差异：听力下降、手指精细动作不便、不熟悉智能手机。触屏点选、解锁、App、账号体系都会把“提醒”变成一道操作题。</p>
+      <p>乐伴的产品判断是：<strong>提醒的价值不在“发出”，而在“确认收到”</strong>。因此产品把核心链路改成“提醒—确认—升级—记录”，并让确认动作回到老人已经会的粗大动作：拍一下、说一句、把手掌放在设备前。</p>
+
+      <h3 id="s1-2">1.2 产品是什么</h3>
+      <p>乐伴是一台放在床头或餐桌的桌面陪伴机器人。到点后，它用语义表情、离线语音和轻微动作提醒吃药；老人用拍击、语音应答或手掌悬停完成确认；未确认则按 1/3/5 分钟逐级加强提醒；三级重试后仍未确认，记为一次“漏接”，供照护者查看。</p>
+      <p>屏幕上的六种语义表情——笑脸、吃药、活动、晚安、星星眼、爱心眼——共用同一双大眼；待机时还有眨眼、张望、呼吸、歪头。表情不是装饰，而是让老人不用读文字也能判断当前状态。</p>
+      <p>核心链路不依赖手机、App、账号或云端。设备自带热点，照护者用浏览器打开网页面板即可设置时间表、免打扰和查看记录；不装 App，不注册。</p>
+
+      <h3 id="s1-3">1.3 产品契约</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>契约项</th><th>定义</th></tr></thead>
+          <tbody>
+            <tr><td><strong>主用户</strong></td><td>独居或与家人分住的慢病老人（60 岁以上；可能存在听力下降、手指精细动作不便、不熟悉智能手机）。</td></tr>
+            <tr><td><strong>使用场景</strong></td><td>床头、餐桌等固定放置面；每日服药与作息节点。</td></tr>
+            <tr><td><strong>触发</strong></td><td>到达已启用的提醒时间；或老人主动拍击、呼唤、手掌悬停。</td></tr>
+            <tr><td><strong>核心任务</strong></td><td>接收提醒 → 完成确认 → 获得回应 → 回到待机。</td></tr>
+            <tr><td><strong>完成条件</strong></td><td>老人在本轮提醒内完成任一种确认；设备显示回应表情并播放回应语音（静音时仅视觉），记录一次确认。</td></tr>
+            <tr><td><strong>失败与恢复</strong></td><td>三级重试仍未确认 → 记为漏接 → 回待机；下个时间点重新提醒；设备不无限报警。</td></tr>
+            <tr><td><strong>信任基础</strong></td><td>断网可用；设置与记录掉电保存；无摄像头、无云端上传；不配药、不监控、不替代医嘱。</td></tr>
+            <tr><td><strong>次要用户</strong></td><td>照护者（子女/护工）：设置时间表与免打扰、查看今日统计与漏接记录、必要时在网页确认。</td></tr>
+            <tr><td><strong>共享对象</strong></td><td>一次“提醒轮次”：类型、计划时间、当前级别、确认方式、是否计入统计。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">产品契约是后续功能需求的判定基准。任何新增能力都必须说明它服务于哪一项；不能说明的，进入 P1 或不做。</div>
+
+      <h3 id="s1-4">1.4 形态与交互面</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><strong>整机形态</strong></td><td>桌面级小型机身，约 72×60×66 mm（含轮约 98×60×66 mm；以 v8 外壳实测为准）；3D 打印外壳，模块化装配。</td></tr>
+            <tr><td><strong>显示</strong></td><td>0.96 英寸 OLED，128×64；显示语义表情、图标、时间与低电量角标。</td></tr>
+            <tr><td><strong>发声</strong></td><td>离线语音模块（ASR-PRO 系列，具体型号以硬件清单为准）+ 小喇叭；不依赖网络。</td></tr>
+            <tr><td><strong>语音输入</strong></td><td>驻极体麦克风 + 本地离线识别；只识别确认词，不录音、不上传。</td></tr>
+            <tr><td><strong>手势</strong></td><td>前向接近/悬停传感器（APDS-9960 / GY-9960 兼容模块）；有效感应距离约 5–10 cm。</td></tr>
+            <tr><td><strong>按键</strong></td><td>顶部轻触按键；轻拍确认，待机长按 3 秒切换静音。</td></tr>
+            <tr><td><strong>运动</strong></td><td>双轮差速，可小幅前后移动与原地晃动；不做原地旋转，防跌落优先。</td></tr>
+            <tr><td><strong>电源</strong></td><td>可充电锂电池 + Type-C 充电口 + 电源拨动开关；低电量时待机界面显示角标。</td></tr>
+            <tr><td><strong>网络</strong></td><td>设备自建 WiFi 热点（网页面板）；可选连接家庭 WiFi 用于 NTP 校时。核心提醒不需要网络。</td></tr>
+            <tr><td><strong>隐私</strong></td><td>无摄像头；语音识别在本地完成；记录仅存本机。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="diagram">
+        <svg viewBox="0 0 860 460" role="img" aria-labelledby="fig-product-title">
+          <title id="fig-product-title">乐伴交互面示意：正面 OLED、手势窗、顶部按键、侧面扬声器与麦克风、双轮</title>
+          <rect x="300" y="90" width="260" height="220" rx="30" fill="#ffffff" stroke="#0e7c66" stroke-width="2"/>
+          <rect x="300" y="90" width="260" height="220" rx="30" fill="none" stroke="#dce9e4" stroke-width="10" opacity=".55"/>
+          <rect x="350" y="120" width="160" height="74" rx="8" fill="#0b1512"/>
+          <circle cx="392" cy="157" r="10" fill="#a9ffe1"/>
+          <circle cx="468" cy="157" r="10" fill="#a9ffe1"/>
+          <path d="M420 176 Q430 184 440 176" stroke="#a9ffe1" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="356" y="214" width="48" height="38" rx="8" fill="#f2f9f6" stroke="#0e7c66" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M370 240 Q380 224 390 240" fill="none" stroke="#0e7c66" stroke-width="1.5"/>
+          <path d="M366 246 Q380 218 394 246" fill="none" stroke="#0e7c66" stroke-width="1.2" opacity=".55"/>
+          <rect x="414" y="78" width="32" height="14" rx="7" fill="#e6f4ef" stroke="#0e7c66" stroke-width="1.5"/>
+          <g fill="#0e7c66" opacity=".75">
+            <circle cx="528" cy="180" r="2.6"/><circle cx="538" cy="180" r="2.6"/><circle cx="548" cy="180" r="2.6"/>
+            <circle cx="528" cy="191" r="2.6"/><circle cx="538" cy="191" r="2.6"/><circle cx="548" cy="191" r="2.6"/>
+            <circle cx="528" cy="202" r="2.6"/><circle cx="538" cy="202" r="2.6"/><circle cx="548" cy="202" r="2.6"/>
+          </g>
+          <circle cx="314" cy="186" r="4" fill="#0e7c66" opacity=".75"/>
+          <circle cx="352" cy="330" r="24" fill="#f4f1ea" stroke="#0e7c66" stroke-width="2"/>
+          <circle cx="352" cy="330" r="9" fill="#dce9e4"/>
+          <circle cx="508" cy="330" r="24" fill="#f4f1ea" stroke="#0e7c66" stroke-width="2"/>
+          <circle cx="508" cy="330" r="9" fill="#dce9e4"/>
+          <g stroke="#9fb5ad" stroke-width="1.2" stroke-dasharray="4 3" fill="none">
+            <path d="M350 157 L280 140"/>
+            <path d="M446 78 L446 56 L560 56"/>
+            <path d="M552 191 L600 191"/>
+            <path d="M356 232 L285 250"/>
+            <path d="M314 186 L250 186"/>
+            <path d="M430 330 L430 380"/>
+          </g>
+          <g fill="#0e7c66">
+            <circle cx="350" cy="157" r="2.6"/><circle cx="446" cy="78" r="2.6"/><circle cx="552" cy="191" r="2.6"/>
+            <circle cx="356" cy="232" r="2.6"/><circle cx="314" cy="186" r="2.6"/><circle cx="430" cy="330" r="2.6"/>
+          </g>
+          <g font-family="-apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13" fill="#1b2528">
+            <text x="272" y="134" text-anchor="end">0.96″ OLED</text>
+            <text x="272" y="150" text-anchor="end" fill="#5f6b6d" font-size="12">表情 / 图标 / 时间</text>
+            <text x="566" y="52">顶部按键</text>
+            <text x="566" y="68" fill="#5f6b6d" font-size="12">轻拍确认 · 长按 3 秒静音</text>
+            <text x="606" y="187">扬声器</text>
+            <text x="606" y="203" fill="#5f6b6d" font-size="12">离线语音播报</text>
+            <text x="276" y="246" text-anchor="end">手势窗</text>
+            <text x="276" y="262" text-anchor="end" fill="#5f6b6d" font-size="12">手掌 5–10 cm 悬停</text>
+            <text x="242" y="182" text-anchor="end">麦克风</text>
+            <text x="242" y="198" text-anchor="end" fill="#5f6b6d" font-size="12">本地离线识别</text>
+            <text x="430" y="398" text-anchor="middle">双轮差速 · 小幅移动/晃动</text>
+            <text x="430" y="444" text-anchor="middle" fill="#5f6b6d" font-size="12">整机约 72×60×66 mm（含轮约 98×60×66 mm）· 示意图，非工程图</text>
+          </g>
+        </svg>
+        <figcaption>交互面示意：正面屏幕与手势窗、顶部按键、侧面扬声器与麦克风；背面为 Type-C 充电口与电源拨动开关。</figcaption>
+      </figure>
+
+      <h3 id="s1-5">1.5 设计原则（康复辅具视角）</h3>
+      <ul>
+        <li><strong>粗大动作代偿：</strong>拍击、口头应答、手掌悬停，替代触屏点选、解锁、输入等精细操作。</li>
+        <li><strong>分层冗余确认：</strong>多种确认入口共用同一判定；任一通道可用即可完成，不依赖单一传感器。</li>
+        <li><strong>多通道冗余提醒：</strong>语音、视觉、动作互补；听力下降看屏幕，视力下降听声音，卧床者用悬停。</li>
+        <li><strong>渐进升级而非持续报警：</strong>1/3/5 分钟三级重试，强度递增，三级重试后停止，避免噪声疲劳。</li>
+        <li><strong>零学习成本与非监控：</strong>不需要手机、App、账号；只做提醒—确认—记录，不做摄像、录音上传或行为监控。</li>
+        <li><strong>情感化而非幼稚化：</strong>表情与轻动作用于降低“被管束”的抵触，不把产品做成玩具。</li>
+      </ul>
+
+      <h3 id="s1-6">1.6 关键设计决策</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>决策</th><th>选择</th><th>理由</th><th>放弃的方案</th></tr></thead>
+          <tbody>
+            <tr><td>确认方式</td><td>拍击 / 语音 / 悬停（+ 照护者网页）</td><td>粗大动作代偿；听觉、手部、卧床三种差异都能覆盖</td><td>触屏点选、App 打卡、指纹/人脸</td></tr>
+            <tr><td>升级节奏</td><td>1/3/5 分钟三级，三级后停止</td><td>给遗忘留出反应时间，又避免无限噪声</td><td>每 30 秒重复、无限闹钟</td></tr>
+            <tr><td>联网策略</td><td>核心链路离线，网络只用于校时与面板</td><td>老人家庭网络不稳定，减少配置与售后</td><td>必须联网、云端推送</td></tr>
+            <tr><td>数据与隐私</td><td>本机记录，无摄像头、无录音上传</td><td>降低隐私与合规风险，建立信任</td><td>视频监控、行为识别、云端账号</td></tr>
+            <tr><td>运动范围</td><td>小幅前后/晃动，不原地旋转</td><td>桌面防跌落优先；动作服务提醒与情感反馈</td><td>遥控行驶、旋转/越障</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s1-7">1.7 与现有方案的行为差异</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方案</th><th>能提醒</th><th>能确认</th><th>未确认升级</th><th>有记录</th><th>老人操作门槛</th><th>依赖手机</th></tr></thead>
+          <tbody>
+            <tr><td>普通定时药盒</td><td>是</td><td>否</td><td>否</td><td>否</td><td>低</td><td>否</td></tr>
+            <tr><td>手机闹钟/日历</td><td>是</td><td>否</td><td>仅重复响铃</td><td>否</td><td>高</td><td>是</td></tr>
+            <tr><td>带 App 的智能药箱</td><td>是</td><td>部分</td><td>部分</td><td>是</td><td>高</td><td>是</td></tr>
+            <tr><td>市售陪伴机器人</td><td>弱/否</td><td>否</td><td>否</td><td>否</td><td>中</td><td>多为是</td></tr>
+            <tr><td><strong>乐伴</strong></td><td><strong>是</strong></td><td><strong>拍/说/悬停/网页</strong></td><td><strong>1/3/5 分钟</strong></td><td><strong>本机</strong></td><td><strong>低</strong></td><td><strong>核心链路否</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">只比较产品行为，不比较价格与市场份额；价格、市场规模与商业模式见《商业计划书》。</p>
+    </section>
+
+    <section class="section" id="s2">
+      <div class="eyebrow">02 / 范围</div>
+      <h2>范围与最小闭环</h2>
+
+      <h3 id="s2-1">2.1 最小完整旅程</h3>
+      <div class="rule"><strong>最短闭环：</strong>照护者开机后校准时间、确认默认时间表 → 老人待机 → 到点提醒 → 老人拍一下、说一句或手掌悬停 → 设备回应并记录 → 回到待机。</div>
+      <p class="small muted">恢复路径：三级重试仍未确认 → 记漏接 → 回待机 → 下个时间点继续；断网、重启或单一外设故障时，保留至少一种提醒方式与一种确认方式。</p>
+
+      <h3 id="s2-2">2.2 P0（必须）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>能力</th><th>属于 P0 的理由</th></tr></thead>
+          <tbody>
+            <tr><td>P0-1</td><td>定时提醒（吃药/活动/晚安）</td><td>闭环入口；没有到点触发，产品不成立。</td></tr>
+            <tr><td>P0-2</td><td>多通道提醒呈现</td><td>适配听力、视力、行动能力差异；单一通道不足以覆盖。</td></tr>
+            <tr><td>P0-3</td><td>遗忘保护三级重试</td><td>把“发出”变成“确认收到”；避免响过就算提醒过。</td></tr>
+            <tr><td>P0-4</td><td>老人可用的确认入口</td><td>拍击、语音、悬停覆盖不同能力；零学习成本。</td></tr>
+            <tr><td>P0-5</td><td>确认回应</td><td>让老人知道“设备收到了”，形成交互闭环。</td></tr>
+            <tr><td>P0-6</td><td>待机表情与大时钟</td><td>无提醒时仍可见时间与设备状态，降低闲置感。</td></tr>
+            <tr><td>P0-7</td><td>静音</td><td>夜间、嫌吵或家中有人休息时的必要控制。</td></tr>
+            <tr><td>P0-8</td><td>夜间免打扰</td><td>不惊扰睡眠；只保留视觉提醒。</td></tr>
+            <tr><td>P0-9</td><td>时间表配置</td><td>不同老人的服药与作息时间不同，必须可配。</td></tr>
+            <tr><td>P0-10</td><td>免安装网页面板</td><td>不装 App、不注册；照护者用浏览器即可设置与查看。</td></tr>
+            <tr><td>P0-11</td><td>低电量提示</td><td>避免关键时刻失联。</td></tr>
+            <tr><td>P0-12</td><td>今日统计与漏接记录</td><td>照护者不在身边时，也能知道哪次提醒没有被回应。</td></tr>
+            <tr><td>P0-13</td><td>断网运行、掉电保存、异常降级</td><td>老人家庭环境不可控；可靠性是产品底线。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s2-3">2.3 P1（支持）</h3>
+      <ul>
+        <li><strong>撒娇互动：</strong>待机时拍击、呼唤或悬停，设备以眯眼笑和轻蠕动回应 2 秒。</li>
+        <li><strong>演示模式：</strong>自动循环三类提醒，时间压缩，方便答辩展示，不计入统计。</li>
+        <li><strong>语音试播与网页手动提醒：</strong>用于调试、演示和照护者确认设备状态。</li>
+        <li><strong>移动与摇摆调试：</strong>前进、后退、转向、摇摆与转速调节；仅用于装配验证与展示。</li>
+        <li><strong>离线陪伴对话：</strong>语音模块内置问答词条，待配置；不依赖主控与网络。</li>
+        <li><strong>连接家庭 WiFi 自动校时：</strong>NTP 校时；不连接也不影响提醒。</li>
+      </ul>
+
+      <h3 id="s2-4">2.4 明确不做</h3>
+      <ul>
+        <li>不配药、不分装、不检测是否真的服药；“漏接”只表示“未确认”。</li>
+        <li>不做摄像头、视频监控、跌倒检测、睡眠监测。</li>
+        <li>不做云端账号、手机 App、远程推送、机构后台（本版本）。</li>
+        <li>不做无限闹钟；三级重试后停止。</li>
+        <li>不做医疗诊断、用药建议或剂量提醒；不替代医嘱。</li>
+        <li>不做遥控玩具；网页行驶按钮只用于调试与展示，不作为老人日常功能。</li>
+        <li>不做语音大模型对话；语音识别在本地模块完成，不录音、不上传。</li>
+      </ul>
+      <div class="warn"><strong>合规口径：</strong>产品定位为“提醒与陪伴工具”，不是医疗器械，也不替代医嘱。对外材料中不使用“治疗”“诊断”“防止漏服”“保证服药”等表述；“漏接”统一解释为“未确认提醒”，不推断老人是否服药。</div>
+    </section>
+
+    <section class="section" id="s3">
+      <div class="eyebrow">03 / 角色与状态</div>
+      <h2>角色、对象与状态</h2>
+
+      <h3 id="s3-1">3.1 角色与权限</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>角色</th><th>能做什么</th><th>不能做什么</th><th>权限边界</th></tr></thead>
+          <tbody>
+            <tr><td><strong>老人（主用户）</strong></td><td>接收提醒；用拍击、语音、悬停确认；待机时与设备互动。</td><td>不需要设置时间表、不需要账号、不需要看网页。</td><td>无账号；所有确认入口对老人开放。</td></tr>
+            <tr><td><strong>照护者（子女/护工）</strong></td><td>连接设备热点，打开网页面板；设置时间表、免打扰、静音；查看今日统计与漏接记录；必要时网页确认。</td><td>不能远程访问；不能查看摄像头或录音（不存在）；不能替老人完成真实服药。</td><td>与老人共用设备，无独立账号；能连接热点即可操作。</td></tr>
+            <tr><td><strong>机构/第三方</strong></td><td>本版本不涉及。</td><td>不提供机构后台、不提供远程查看。</td><td>后续版本如增加，需重新定义账号、权限、数据留存与合规边界。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">面板不区分用户身份，依赖设备热点的连接密码作为访问边界。需要更细的权限时，在后续版本引入 PIN 或账号（见 TBD-5）。</div>
+
+      <h3 id="s3-2">3.2 核心对象</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>对象</th><th>定义</th><th>关键字段</th></tr></thead>
+          <tbody>
+            <tr><td><strong>提醒项</strong></td><td>一条可启用的提醒计划。</td><td>时间（HH:MM）、类型（吃药/活动/晚安）、是否启用。</td></tr>
+            <tr><td><strong>提醒轮次</strong></td><td>从一次提醒触发到确认或放弃的完整过程。</td><td>类型、级别（0 首次，1–3 重试）、开始时间、是否免打扰、是否计入统计。</td></tr>
+            <tr><td><strong>确认</strong></td><td>老人完成一次拍击/语音/悬停，或照护者在网页确认。</td><td>确认方式、确认时间、所属轮次。</td></tr>
+            <tr><td><strong>漏接</strong></td><td>首次提醒 + 三级重试均未确认。</td><td>日期或开机天数、时间、类型；最多 10 条，最新在前。</td></tr>
+            <tr><td><strong>设备设置</strong></td><td>照护者可调整的设备参数。</td><td>时间表、静音、免打扰启停与时段、行驶转速、方向纠偏。</td></tr>
+            <tr><td><strong>今日统计</strong></td><td>当天自动提醒与确认的计数。</td><td>今日提醒次数、今日确认次数；跨天清零；掉电保存。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s3-3">3.3 状态机</h3>
+      <figure class="diagram">
+        <svg class="state-svg" viewBox="0 0 900 470" role="img" aria-labelledby="fig-state-title">
+          <title id="fig-state-title">乐伴状态机：待机、提醒、遗忘等待、回应、撒娇</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#0e7c66"/>
+            </marker>
+            <style>
+              .state-svg .node{fill:#fff;stroke:#0e7c66;stroke-width:2}
+              .state-svg .node-p1{fill:#fbfaf6;stroke:#8a9a94;stroke-width:2;stroke-dasharray:6 4}
+              .state-svg .lbl{font:14px -apple-system,'Segoe UI','Microsoft YaHei',sans-serif;fill:#1b2528;font-weight:700}
+              .state-svg .sub{font:12px -apple-system,'Segoe UI','Microsoft YaHei',sans-serif;fill:#5f6b6d}
+              .state-svg .edge{stroke:#0e7c66;stroke-width:1.8;fill:none;marker-end:url(#arrow)}
+              .state-svg .edge-d{stroke:#8a9a94;stroke-width:1.8;fill:none;stroke-dasharray:6 4;marker-end:url(#arrow)}
+            </style>
+          </defs>
+          <rect class="node" x="70" y="170" width="160" height="76" rx="14"/>
+          <text class="lbl" x="150" y="203" text-anchor="middle">待机</text>
+          <text class="sub" x="150" y="223" text-anchor="middle">笑脸 / 大时钟</text>
+          <rect class="node" x="380" y="34" width="160" height="76" rx="14"/>
+          <text class="lbl" x="460" y="67" text-anchor="middle">提醒</text>
+          <text class="sub" x="460" y="87" text-anchor="middle">首次 / 重试</text>
+          <rect class="node" x="380" y="292" width="160" height="76" rx="14"/>
+          <text class="lbl" x="460" y="325" text-anchor="middle">遗忘等待</text>
+          <text class="sub" x="460" y="345" text-anchor="middle">1 / 3 / 5 分钟</text>
+          <rect class="node" x="680" y="170" width="160" height="76" rx="14"/>
+          <text class="lbl" x="760" y="203" text-anchor="middle">回应</text>
+          <text class="sub" x="760" y="223" text-anchor="middle">点赞 / 爱心 4 秒</text>
+          <rect class="node-p1" x="70" y="34" width="160" height="76" rx="14"/>
+          <text class="lbl" x="150" y="67" text-anchor="middle">撒娇（P1）</text>
+          <text class="sub" x="150" y="87" text-anchor="middle">轻蠕动 2 秒</text>
+          <path class="edge" d="M230 190 C300 160 320 110 380 86"/>
+          <text class="sub" x="250" y="126">到点 / 手动触发</text>
+          <path class="edge" d="M540 72 C610 82 650 140 680 190"/>
+          <text class="sub" x="574" y="116">拍击 / 语音 / 悬停 / 网页</text>
+          <path class="edge" d="M430 110 L430 292"/>
+          <text class="sub" x="420" y="188" text-anchor="end">5 秒未确认</text>
+          <text class="sub" x="420" y="206" text-anchor="end">且级别 &lt; 3</text>
+          <path class="edge" d="M490 292 L490 110"/>
+          <text class="sub" x="500" y="188">1 / 3 / 5 分钟</text>
+          <text class="sub" x="500" y="206">重试，级别 +1</text>
+          <path class="edge" d="M380 330 C300 330 250 270 230 246"/>
+          <text class="sub" x="250" y="300">级别 3 仍未确认</text>
+          <text class="sub" x="250" y="318">记漏接，回待机</text>
+          <path class="edge" d="M760 246 C760 400 700 420 620 420 L180 420 C140 420 130 380 130 300 L130 246"/>
+          <text class="sub" x="450" y="442" text-anchor="middle">回应 4 秒后自动回待机</text>
+          <path class="edge-d" d="M150 170 L150 110"/>
+          <text class="sub" x="142" y="136" text-anchor="end">待机时拍 / 说 / 悬停</text>
+          <path class="edge-d" d="M198 110 L198 170"/>
+          <text class="sub" x="142" y="154" text-anchor="end">2 秒后</text>
+        </svg>
+        <figcaption>状态机：实线为 P0 流程，虚线为 P1 撒娇；网页“停止”可从提醒/遗忘直接回待机（不计确认），图中未重复画出。</figcaption>
+      </figure>
+
+      <h3 id="s3-4">3.4 状态说明</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>状态</th><th>用户看到什么</th><th>系统在做什么</th><th>如何离开</th></tr></thead>
+          <tbody>
+            <tr><td><strong>待机</strong></td><td>笑脸 10 秒 ↔ 整屏大时钟 40 分钟循环；眨眼、张望、呼吸、歪头；低电量角标。</td><td>每分钟校准软时钟；检查时间表；采样电量。</td><td>到点提醒、手动触发、拍击/语音/悬停（撒娇）。</td></tr>
+            <tr><td><strong>提醒</strong></td><td>对应表情 + 语义图标 + 左上角时间；吃药有晃动；语音（未静音/未免打扰）。</td><td>播放词条、驱动动作、监测确认入口；5 秒计时。</td><td>确认 → 回应；未确认且级别 &lt; 3 → 遗忘等待；级别 3 → 漏接。</td></tr>
+            <tr><td><strong>遗忘等待</strong></td><td>屏幕回到待机视觉；本轮尚未结束。</td><td>等待 1/3/5 分钟；每轮重新判断免打扰。</td><td>到点重试 → 提醒；或确认 → 回应。</td></tr>
+            <tr><td><strong>回应</strong></td><td>吃药显示星星眼/点赞，活动/晚安显示爱心眼；播放“好的”（未静音）。</td><td>记录确认；4 秒计时。</td><td>4 秒后回待机。</td></tr>
+            <tr><td><strong>撒娇（P1）</strong></td><td>眯眼笑 + 爱心/开心眼 + 轻蠕动。</td><td>2 秒计时。</td><td>2 秒后回待机。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="s4">
+      <div class="eyebrow">04 / 功能需求</div>
+      <h2>功能需求</h2>
+      <p>功能需求按“提醒与确认 → 待机与设置 → 记录与可靠性 → P1 支持能力”组织。每条需求给出触发、处理、结果与状态、边界；跨模块规则统一放在第 5 章，功能条目只引用，不重复定义。</p>
+
+      <h3 id="fr-remind">4.1 提醒与确认</h3>
+
+      <article class="fr" id="fr-01">
+        <div class="fr-head"><span class="fr-id">FR-01</span><h3>定时提醒</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">设备处于待机；当前时间等于某个启用提醒项的 HH:MM；该分钟尚未触发过。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">创建一轮提醒。同一分钟有多条启用项时，只执行第一条；修改时间表后重置“本分钟已触发”记忆；关机或重启期间错过的时间点不补发。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">进入“提醒”状态；自动提醒计入今日提醒次数（口径见 5.5）。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">时间表为空或全部停用 → 无自动提醒，设备正常待机；软时钟未校准 → 仍按当前时钟触发，建议照护者开机后校准；时间回拨到同一分钟 → 不重复触发。</div></div>
+      </article>
+
+      <article class="fr" id="fr-02">
+        <div class="fr-head"><span class="fr-id">FR-02</span><h3>提醒呈现</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">进入提醒状态。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">
+          使用四重提醒元素：语音、语义图标、拟人表情、轻微动作。屏幕同时显示当前时间角标；吃药/活动/晚安使用不同表情与词条；只有吃药使用晃动。吃药提醒先播语音，约 1.6 秒后再开始晃动，避免语音与电机同时启动造成瞬时掉压。
+        </div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">老人可通过任一确认入口结束本轮；5 秒未确认进入重试（FR-03）。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">静音 → 无语音；免打扰 → 仅视觉，无语音、无晃动、无闪烁；语音、屏幕或电机任一缺失 → 其余通道继续工作（见第 6 章）。强度分级见 5.2。</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>类型</th><th>屏幕</th><th>语音</th><th>动作</th><th>重试强化</th></tr></thead>
+            <tbody>
+              <tr><td>吃药</td><td>胶囊图标像时针摆动 + 表情 + 时间角标</td><td>吃药词条</td><td>原地前后晃动</td><td>晃动增强 + 10 Hz 反色闪烁</td></tr>
+              <tr><td>活动</td><td>活动表情 + 帧动画 + 时间角标</td><td>活动词条</td><td>无</td><td>重复语音与表情</td></tr>
+              <tr><td>晚安</td><td>晚安表情 + 帧动画 + 时间角标</td><td>晚安词条</td><td>无</td><td>重复语音与表情</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fr" id="fr-03">
+        <div class="fr-head"><span class="fr-id">FR-03</span><h3>遗忘保护三级重试</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">提醒持续 5 秒仍未确认。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">级别 0 为首次。未确认且级别 &lt; 3 → 进入遗忘等待，按 1/3/5 分钟安排重试；每次重试级别 +1，重复语音（未静音/未免打扰），吃药晃动增强并反色闪烁；每轮重试重新判断免打扰。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">级别 3 的提醒结束仍未确认 → 记一条漏接，回待机；不无限报警。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">重试期间确认仍有效；关机或重启丢失当前轮次，不补发；手动、网页或演示触发的轮次不计入统计。</div></div>
+        <div class="timeline" role="img" aria-label="提醒升级时间轴：首次提醒，1 分钟后第一次重试，3 分钟后第二次，5 分钟后第三次，仍未确认记漏接">
+          <div class="tl-item"><span class="tl-dot"></span><div class="tl-time">T0</div><div class="tl-title">首次提醒</div><div class="tl-desc">5 秒 · 语音 + 表情 + 晃动</div></div>
+          <div class="tl-item"><span class="tl-dot"></span><div class="tl-time">+1 分钟</div><div class="tl-title">第 1 次重试</div><div class="tl-desc">晃动增强 · 10 Hz 反色</div></div>
+          <div class="tl-item"><span class="tl-dot"></span><div class="tl-time">+3 分钟</div><div class="tl-title">第 2 次重试</div><div class="tl-desc">强度继续增强</div></div>
+          <div class="tl-item"><span class="tl-dot"></span><div class="tl-time">+5 分钟</div><div class="tl-title">第 3 次重试</div><div class="tl-desc">最后一次提醒</div></div>
+          <div class="tl-item"><span class="tl-dot"></span><div class="tl-time">结束</div><div class="tl-title">记漏接</div><div class="tl-desc">回待机，不无限报警</div></div>
+        </div>
+        <p class="small muted">间隔以每轮 5 秒提醒结束后起算；图中为产品节奏示意。</p>
+      </article>
+
+      <article class="fr" id="fr-04">
+        <div class="fr-head"><span class="fr-id">FR-04</span><h3>确认</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">提醒或遗忘等待阶段，老人完成拍击、语音、悬停；或照护者在网页点击确认。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">
+          <ul>
+            <li><strong>拍击：</strong>顶部按键按下即判定（40 ms 防抖）；提醒/重试阶段长按也算确认。</li>
+            <li><strong>语音：</strong>说“知道了”（可扩展同义应答）；一句应答只算一次（40 ms 防抖 + 800 ms 间隔）。</li>
+            <li><strong>悬停：</strong>手掌在前方 5–10 cm 停留约 0.2 秒；两次悬停至少间隔 0.8 秒；阈值随环境基线自适应。</li>
+            <li><strong>网页：</strong>照护者点击“确认”。</li>
+          </ul>
+          所有入口共用同一判定；确认后忽略同一轮内的后续确认。
+        </div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">进入“回应”状态；仅自动轮次计入今日确认次数；本机记录确认方式与时间。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">开机约 2.5 秒内不响应，避免上电误触发；手势模块未检测到 → 悬停入口自动停用；语音模块缺失 → 语音入口不可用；重复确认不重复计数。</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>入口</th><th>动作</th><th>适用状态</th><th>不可用时的表现</th></tr></thead>
+            <tbody>
+              <tr><td>拍击</td><td>轻拍机身顶部</td><td>提醒/遗忘 → 确认；待机 → 撒娇</td><td>无（物理按键）</td></tr>
+              <tr><td>语音</td><td>说“知道了”</td><td>提醒/遗忘 → 确认；待机 → 撒娇</td><td>无响应；其他入口可用</td></tr>
+              <tr><td>悬停</td><td>手掌 5–10 cm 停留约 0.2 秒</td><td>提醒/遗忘 → 确认；待机 → 撒娇</td><td>自动停用；拍击/语音/网页仍可用</td></tr>
+              <tr><td>网页</td><td>点击确认/停止</td><td>提醒/遗忘 → 确认或回待机</td><td>需在设备热点内访问</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fr" id="fr-05">
+        <div class="fr-head"><span class="fr-id">FR-05</span><h3>回应反馈</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">确认成功。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">吃药 → 星星眼/点赞表情；活动/晚安 → 爱心眼；持续 4 秒；播放“好的”回应语音（未静音时）。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">4 秒后回待机；今日确认次数 +1（仅计入统计的轮次）。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">静音 → 仅视觉回应；免打扰不限制回应语音（老人主动交互）；回应期间再次确认不重复计数。</div></div>
+      </article>
+
+      <div class="demo" id="demo">
+        <div class="demo-head">
+          <span class="chip chip-p0">P0 核心闭环</span>
+          <h3>点一下，看一轮提醒怎么走完</h3>
+          <p class="muted small">演示时间已压缩；真实重试间隔为 1 / 3 / 5 分钟。屏幕内容与状态文字对应 FR-01 至 FR-05。</p>
+        </div>
+        <div class="demo-toggles">
+          <label><input type="checkbox" id="demo-gesture-missing"> 模拟手势模块缺失</label>
+          <label><input type="checkbox" id="demo-quiet"> 模拟夜间免打扰</label>
+        </div>
+        <span class="demo-warn" id="gesture-note" hidden>悬停入口已停用；拍击、语音、网页确认仍可用。</span>
+        <div class="demo-body">
+          <div class="device">
+            <div class="device-screen"><canvas id="oled" width="128" height="64" aria-label="乐伴 OLED 状态模拟"></canvas></div>
+            <div class="device-caption" id="demo-state">待机 · 08:00</div>
+          </div>
+          <div class="demo-controls">
+            <div class="demo-select">
+              <label for="demo-type">提醒类型</label>
+              <select id="demo-type">
+                <option value="med">吃药</option>
+                <option value="act">活动</option>
+                <option value="night">晚安</option>
+              </select>
+            </div>
+            <div class="demo-buttons">
+              <button id="btn-remind" type="button">到点提醒</button>
+              <button id="btn-tap" type="button">拍一下</button>
+              <button id="btn-voice" type="button">说“知道了”</button>
+              <button id="btn-hover" type="button">手掌悬停</button>
+              <button id="btn-ignore" type="button">不理会，跳到下一轮</button>
+              <button id="btn-reset" class="ghost" type="button">重置</button>
+            </div>
+            <div class="demo-status" id="demo-status">当前：待机。点击“到点提醒”开始。</div>
+            <ul class="demo-log" id="demo-log"></ul>
+          </div>
+        </div>
+        <p class="muted small" style="margin:12px 0 0">演示只模拟屏幕与状态变化，不发出真实声音或动作；“仅视觉”“手势缺失”等分支规则与正文一致。</p>
+      </div>
+
+      <h3 id="fr-idle">4.2 待机与设置</h3>
+
+      <article class="fr" id="fr-06">
+        <div class="fr-head"><span class="fr-id">FR-06</span><h3>待机表情与大时钟</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">上电或回到待机。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">开机显示 LeBan 字标和眨眼动画；待机先显示 10 秒笑脸，随后整屏大时钟 40 分钟，循环往复；待机时有眨眼、张望、呼吸、歪头等轻动画；大时钟每分钟刷新一次。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">无提醒时仍可见时间与设备状态。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">提醒、拍击、网页操作可随时打断；演示模式把时钟压缩为 15 秒；低电量时右上角显示电池角标；屏幕缺失不影响提醒与确认。</div></div>
+      </article>
+
+      <article class="fr" id="fr-07">
+        <div class="fr-head"><span class="fr-id">FR-07</span><h3>静音</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">待机状态下长按顶部按键 3 秒；或网页“静音开关”。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">切换静音状态；屏幕反色闪两下作为反馈；状态掉电保存。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">所有语音（提醒、回应、试播）不播放；视觉与动作提醒照常。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">仅在待机状态长按生效；提醒/重试阶段长按视为确认，不切换静音；静音与免打扰相互独立；重启后保持。组合规则见 5.4。</div></div>
+      </article>
+
+      <article class="fr" id="fr-08">
+        <div class="fr-head"><span class="fr-id">FR-08</span><h3>夜间免打扰</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">自动提醒到点，且当前时间处于已启用的免打扰时段。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">本轮自动提醒仅保留视觉呈现（表情、时间角标、帧动画），不发声、不晃动、不反色闪烁；每轮重试重新判断；手动、网页、演示触发不受限。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">不惊扰睡眠，提醒仍可见。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">默认关闭；默认时段 22:00–07:00；支持跨午夜；老人主动确认后的回应语音不受免打扰限制，但受静音限制；免打扰不影响统计与漏接记录。优先级见 5.4。</div></div>
+      </article>
+
+      <article class="fr" id="fr-09">
+        <div class="fr-head"><span class="fr-id">FR-09</span><h3>时间表配置</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">照护者在网页面板编辑并保存；或恢复默认。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">每条包含时间、类型、启用状态；默认 5 条；面板提供 6 个编辑位；设备最多保存 8 条；保存后立即生效并掉电保存；恢复默认覆盖当前表。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">下一个匹配分钟按新表触发。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">同一分钟多条 → 只执行第一条；非法时间不保存；全部停用 → 无自动提醒；修改后不补发已错过的时间；重启保留。容量与面板位数的最终口径见 TBD-1。</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>默认时间</th><th>类型</th><th>启用</th></tr></thead>
+            <tbody>
+              <tr><td>09:00</td><td>吃药</td><td>是</td></tr>
+              <tr><td>13:00</td><td>吃药</td><td>是</td></tr>
+              <tr><td>15:00</td><td>活动</td><td>是</td></tr>
+              <tr><td>20:00</td><td>吃药</td><td>是</td></tr>
+              <tr><td>21:00</td><td>晚安</td><td>是</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fr" id="fr-10">
+        <div class="fr-head"><span class="fr-id">FR-10</span><h3>免安装网页面板</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">手机或电脑连接设备热点，浏览器打开面板；无需 App、账号、注册。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">
+          面板分两组：
+          <ul>
+            <li><strong>照护者常用：</strong>时间同步（手机时间）、电量、时间表、免打扰、静音、今日统计、漏接记录、清空记录。</li>
+            <li><strong>演示/调试：</strong>手动触发三类提醒、点赞/爱心/笑脸、运动与摇摆、转速滑块、语音试播、自动演示开关。</li>
+          </ul>
+        </div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">照护者无需安装 App 即可完成设置与查看。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">面板无账号体系，能连接热点即可操作；热点有连接密码；手机开启移动数据时可能无法访问，页面提示关闭；断网不影响提醒；不可远程访问。清空漏接记录属于不可恢复操作，要求二次确认；当前原型的实现差异见 TBD-6。</div></div>
+      </article>
+
+      <h3 id="fr-record">4.3 记录与可靠性</h3>
+
+      <article class="fr" id="fr-11">
+        <div class="fr-head"><span class="fr-id">FR-11</span><h3>低电量提示</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">待机且电机静止时，每 30 秒采样一次电池电压。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">低于 3.4 V 判定为低电量；待机界面右上角显示电池角标；网页显示电压与估算百分比。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">照护者或老人可提前充电。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">电机运行时不采样，避免电压跌落误报；低电量不改变提醒与确认行为；电量耗尽则整机停止，充电重启后设置保留；阈值随电源方案标定（TBD-4）。</div></div>
+      </article>
+
+      <article class="fr" id="fr-12">
+        <div class="fr-head"><span class="fr-id">FR-12</span><h3>今日统计与漏接记录</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">自动时间表提醒触发、确认或放弃。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">今日提醒 +1（仅自动）；确认 +1（仅自动轮次）；三级重试未确认 → 记一条漏接（日期或开机天数、时间、类型）；最多 10 条，最新在前；跨天清零今日计数；掉电保存。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">面板显示“今日提醒 N 次 · 确认 M 次”和漏接记录列表。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">手动、网页、演示触发不计；免打扰轮次仍计；未联网时日期显示“第 N 天”；“漏接”只代表未确认，不代表未服药；口径见 5.5。</div></div>
+        <div class="note">统计的目的不是评判老人，而是让照护者知道哪一次提醒没有被回应。</div>
+      </article>
+
+      <article class="fr" id="fr-13">
+        <div class="fr-head"><span class="fr-id">FR-13</span><h3>断网、掉电与时间</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">无网络、重启或断电。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">核心提醒、确认、记录均在本机完成；连接家庭 WiFi 时自动 NTP 校时（北京时间，每 10 分钟）；未联网时使用软时钟，从 08:00 起算；面板可用手机时间校准。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">断网不影响提醒；重启后时间表、静音、免打扰、统计、漏接记录保留。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">关机期间错过的时间点不补发；NTP 校时造成时间跳变时，不重复触发已触发过的分钟；时区固定北京时间；持久化清单见 5.6。</div></div>
+      </article>
+
+      <article class="fr" id="fr-14">
+        <div class="fr-head"><span class="fr-id">FR-14</span><h3>异常降级与自恢复</h3><span class="chip chip-p0">P0</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">外设缺失、总线异常、主循环卡死或热点丢失。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">
+          <ul>
+            <li>手势模块未检测到 → 自动停用悬停，其余功能正常。</li>
+            <li>屏幕缺失 → 无显示，语音、动作、确认正常。</li>
+            <li>语音模块缺失或不应答 → 无语音，视觉、动作、确认正常。</li>
+            <li>电机卡死 → 视觉、语音正常。</li>
+            <li>主循环卡死超过 10 秒 → 看门狗自动重启；设置与记录保留，当前轮次丢失，不补发。</li>
+            <li>热点丢失 → 自动恢复；不影响提醒。</li>
+          </ul>
+        </div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">单一故障不导致整机失效；故障期间仍保留至少一种提醒方式与一种确认方式。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">若所有确认入口都不可用，仍完成三级提醒并记漏接；详细场景见第 6 章。</div></div>
+      </article>
+
+      <h3 id="fr-p1">4.4 P1 支持能力</h3>
+
+      <article class="fr p1" id="fr-15">
+        <div class="fr-head"><span class="fr-id">FR-15</span><h3>撒娇互动</h3><span class="chip chip-p1">P1</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">待机状态下拍击、语音或手掌悬停。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">显示眯眼笑和爱心/开心眼；轻蠕动 2 秒；回到待机。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">老人获得即时回应，降低“被机器管”的距离感。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">提醒/遗忘阶段同一动作优先判定为确认；悬停模块缺失时该入口不可用；动作幅度小于提醒晃动，避免跌落。</div></div>
+      </article>
+
+      <article class="fr p1" id="fr-16">
+        <div class="fr-head"><span class="fr-id">FR-16</span><h3>演示模式</h3><span class="chip chip-p1">P1</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">网页面板开启“自动演示”；默认关闭。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">开机 3 秒后自动依次播放吃药 → 活动 → 晚安；各阶段时间压缩；一次重试后自动模拟确认，以便展示回应表情；手动网页或串口操作会暂停自动演示 20 秒。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">数分钟内看完整个闭环，适合答辩现场。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">演示提醒不计入今日统计与漏接记录；关闭后回到真实时间表；不影响真实提醒。</div></div>
+      </article>
+
+      <article class="fr p1" id="fr-17">
+        <div class="fr-head"><span class="fr-id">FR-17</span><h3>调试与展示能力</h3><span class="chip chip-p1">P1</span></div>
+        <div class="fr-row"><div class="fr-label">触发</div><div class="fr-text">网页面板的运动按钮或转速滑块。</div></div>
+        <div class="fr-row"><div class="fr-label">处理</div><div class="fr-text">前进、后退、左转、右转、停止、原地摇摆；转速 80–240 可调并保存。</div></div>
+        <div class="fr-row"><div class="fr-label">结果与状态</div><div class="fr-text">用于装配验证、行走纠偏与展示。</div></div>
+        <div class="fr-row"><div class="fr-label">边界</div><div class="fr-text">仅在待机且晃动停止时响应；提醒、回应、撒娇期间不响应；不作为老人日常功能；不开放原地旋转给手势，避免跌落。</div></div>
+      </article>
+    </section>
+
+    <section class="section" id="s5">
+      <div class="eyebrow">05 / 共享规则</div>
+      <h2>共享规则</h2>
+      <p>本章是跨模块规则的唯一口径。功能条目引用本章，不重复定义；出现冲突时，以本章为准。</p>
+
+      <h3 id="s5-1">5.1 时间与调度</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>规则</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>触发精度</td><td>分钟级；到点匹配一次。</td></tr>
+            <tr><td>同分钟多条</td><td>只执行第一条启用的提醒项。</td></tr>
+            <tr><td>补发</td><td>关机或重启期间错过的时间点不补发。</td></tr>
+            <tr><td>改表</td><td>保存后立即生效；重置当分钟触发记忆。</td></tr>
+            <tr><td>时间源优先级</td><td>NTP 校时 &gt; 网页手机时间 &gt; 软时钟。</td></tr>
+            <tr><td>软时钟起点</td><td>未校时从 08:00 起算。</td></tr>
+            <tr><td>时区</td><td>北京时间（UTC+8）。</td></tr>
+            <tr><td>跨天</td><td>今日统计按日期清零；未联网按开机天数。</td></tr>
+            <tr><td>免打扰跨午夜</td><td>支持，例如 22:00–07:00。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">建议照护者首次开机后用网页面板校准时间；否则软时钟会从 08:00 开始漂移，提醒时点与真实时间不一致。</div>
+
+      <h3 id="s5-2">5.2 提醒强度分级</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>级别</th><th>时点</th><th>语音</th><th>视觉</th><th>吃药动作</th><th>备注</th></tr></thead>
+          <tbody>
+            <tr><td>0 首次</td><td>T0</td><td>播放</td><td>表情 + 图标 + 时间角标</td><td>晃动 70</td><td>不闪烁</td></tr>
+            <tr><td>1 重试</td><td>+1 分钟</td><td>播放</td><td>同上</td><td>晃动 100</td><td>10 Hz 反色</td></tr>
+            <tr><td>2 重试</td><td>+3 分钟</td><td>播放</td><td>同上</td><td>晃动 120</td><td>10 Hz 反色</td></tr>
+            <tr><td>3 重试</td><td>+5 分钟</td><td>播放</td><td>同上</td><td>晃动 120</td><td>10 Hz 反色；结束仍未确认 → 漏接</td></tr>
+            <tr><td>免打扰</td><td>任意</td><td>不播放</td><td>表情 + 帧动画</td><td>不晃动</td><td>不闪烁</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">活动/晚安没有晃动；重试只重复语音与表情，不改变类型。晃动数值是当前实现参数，产品要求是“逐级增强”。</p>
+
+      <h3 id="s5-3">5.3 确认判定</h3>
+      <ul>
+        <li>所有确认入口共用同一状态机入口；确认即结束本轮，进入回应。</li>
+        <li>同一轮内重复确认不重复计数。</li>
+        <li>提醒/遗忘阶段：拍击、语音、悬停优先判定为确认；待机阶段同一动作判定为撒娇。</li>
+        <li>长按 3 秒静音仅在待机生效；提醒阶段长按仍是确认。</li>
+        <li>网页“确认” → 回应；网页“停止” → 直接回待机，不计确认。</li>
+        <li>回应 4 秒内再次确认不重复计数。</li>
+        <li>确认表示“收到提醒”，不代表“已服药”；产品不检测服药动作。</li>
+      </ul>
+
+      <h3 id="s5-4">5.4 静音、免打扰与手动触发优先级</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>条件</th><th>自动提醒</th><th>手动/网页/演示</th><th>确认后的回应语音</th></tr></thead>
+          <tbody>
+            <tr><td>正常</td><td>语音 + 视觉 + 吃药动作</td><td>语音 + 视觉 + 动作</td><td>播放</td></tr>
+            <tr><td>静音</td><td>无语音；视觉 + 动作</td><td>无语音；视觉 + 动作</td><td>不播放</td></tr>
+            <tr><td>免打扰</td><td>仅视觉；无语音/动作/闪烁</td><td>不受限（同正常）</td><td>播放（受静音限制）</td></tr>
+            <tr><td>静音 + 免打扰</td><td>仅视觉</td><td>无语音；视觉 + 动作</td><td>不播放</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>免打扰只约束自动提醒的发出；老人主动确认后的回应不受免打扰限制。</li>
+        <li>手动触发不受免打扰限制，但受静音限制。</li>
+        <li>免打扰每轮重试重新判断；进入或离开时段按当前时间生效。</li>
+      </ul>
+
+      <h3 id="s5-5">5.5 统计口径</h3>
+      <ul>
+        <li><strong>今日提醒：</strong>仅自动时间表触发的轮次；首次触发计 1 次，重试不重复计。</li>
+        <li><strong>今日确认：</strong>仅“计入统计的自动轮次”被确认时 +1；手动、演示不计。</li>
+        <li><strong>漏接：</strong>自动轮次完成首次 + 三级重试仍未确认，记 1 条；手动、演示不记。</li>
+        <li><strong>记录上限：</strong>10 条，最新在前；跨天清零今日计数，漏接记录保留。</li>
+        <li><strong>未联网：</strong>日期显示“第 N 天”（开机天数）。</li>
+        <li><strong>定义：</strong>“漏接”= 未确认，不等于未服药。</li>
+        <li><strong>目的：</strong>让照护者知道哪一次提醒没有被回应，不用于评判老人。</li>
+      </ul>
+
+      <h3 id="s5-6">5.6 持久化清单</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>数据</th><th>掉电保存</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>时间表</td><td>是</td><td>最多 8 条</td></tr>
+            <tr><td>静音</td><td>是</td><td>长按或网页切换</td></tr>
+            <tr><td>免打扰时段与启停</td><td>是</td><td>默认关闭</td></tr>
+            <tr><td>行驶转速</td><td>是</td><td>80–240</td></tr>
+            <tr><td>方向纠偏</td><td>是</td><td>调试值</td></tr>
+            <tr><td>今日提醒/确认</td><td>是</td><td>跨天清零</td></tr>
+            <tr><td>漏接记录</td><td>是</td><td>最多 10 条</td></tr>
+            <tr><td>当前提醒轮次</td><td>否</td><td>重启丢失，不补发</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s5-7">5.7 权限与安全边界</h3>
+      <ul>
+        <li>网页面板无账号体系；能连接设备热点即可操作；热点有连接密码。</li>
+        <li>无摄像头；语音识别在本地完成，不录音、不上传；无云端。</li>
+        <li>记录仅存本机，不远程同步；清空记录需二次确认。</li>
+        <li>设备不接触药品，不控制药盒，不检测服药动作。</li>
+        <li>医疗合规：定位为提醒工具；说明书与对外材料不得宣称治疗、诊断或替代医嘱。</li>
+        <li>后续若增加远程查看或机构后台，需重新定义账号、权限、数据留存与合规边界（TBD-5）。</li>
+      </ul>
+    </section>
+
+    <section class="section" id="s6">
+      <div class="eyebrow">06 / 边界</div>
+      <h2>边界与异常</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>场景</th><th>系统行为</th><th>用户可见结果</th></tr></thead>
+          <tbody>
+            <tr><td>断网</td><td>本地时钟继续；提醒、确认、记录正常</td><td>面板可用；时间可能漂移，需手机校时</td></tr>
+            <tr><td>关机/重启</td><td>设置与记录保留；当前轮次丢失</td><td>不补发错过的提醒</td></tr>
+            <tr><td>时间表为空或全停用</td><td>无自动提醒</td><td>设备正常待机</td></tr>
+            <tr><td>同一分钟多条</td><td>只执行第一条</td><td>其余跳过</td></tr>
+            <tr><td>修改时间表</td><td>立即生效；不补发已错过的时间</td><td>下一个匹配分钟按新表触发</td></tr>
+            <tr><td>手机开移动数据</td><td>页面请求失败</td><td>页面提示关闭移动数据</td></tr>
+            <tr><td>热点丢失</td><td>自动恢复</td><td>面板短暂不可用；提醒不受影响</td></tr>
+            <tr><td>低电量</td><td>角标提示；行为不变</td><td>需及时充电</td></tr>
+            <tr><td>电量耗尽</td><td>整机停止</td><td>充电重启后恢复设置</td></tr>
+            <tr><td>回应期间再确认</td><td>忽略</td><td>不重复计数</td></tr>
+            <tr><td>提醒中长按</td><td>视为确认</td><td>不切换静音</td></tr>
+            <tr><td>待机长按 3 秒</td><td>切换静音</td><td>屏幕反色闪两下</td></tr>
+            <tr><td>免打扰中确认</td><td>回应语音可播放（未静音）</td><td>在安静前提下给出反馈</td></tr>
+            <tr><td>手势缺失</td><td>停用悬停</td><td>拍击、语音、网页仍可确认</td></tr>
+            <tr><td>屏幕缺失</td><td>无显示；语音、动作继续</td><td>提醒仍可被听到或感知</td></tr>
+            <tr><td>语音缺失</td><td>无语音；视觉、动作继续</td><td>确认仍可用拍击或悬停</td></tr>
+            <tr><td>电机卡死</td><td>视觉、语音继续</td><td>吃药提醒无晃动，仍可确认</td></tr>
+            <tr><td>主循环卡死</td><td>10 秒看门狗重启</td><td>短暂黑屏或重启；设置保留；当前轮次不补发</td></tr>
+            <tr><td>漏接记录满 10 条</td><td>最新在前，丢弃最旧</td><td>面板只显示最近 10 条</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="s7">
+      <div class="eyebrow">07 / 待定</div>
+      <h2>待定事项</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>事项</th><th>影响</th><th>当前处理</th></tr></thead>
+          <tbody>
+            <tr><td><span class="chip chip-tbd">TBD-1</span></td><td>时间表容量与面板位：面板 6 位 / 设备上限 8 条；是否开放 8 位编辑</td><td>照护者配置灵活度</td><td>当前按 6 位编辑、8 条上限</td></tr>
+            <tr><td><span class="chip chip-tbd">TBD-2</span></td><td>语音词条最终文案、数量与是否加入离线问答</td><td>老人理解度与陪伴感</td><td>先按 4 组触发词条 + 1 组应答词条；问答 P1 待配置</td></tr>
+            <tr><td><span class="chip chip-tbd">TBD-3</span></td><td>悬停阈值在外壳内的最终标定；是否恢复方向手势</td><td>悬停确认成功率与误触</td><td>当前仅悬停；装壳后复测阈值</td></tr>
+            <tr><td><span class="chip chip-tbd">TBD-4</span></td><td>续航与低电量阈值最终标定</td><td>低电量提示时点</td><td>默认 3.4 V；按电源方案复测</td></tr>
+            <tr><td><span class="chip chip-tbd">TBD-5</span></td><td>网页面板是否需要访问 PIN 或更细权限</td><td>照护者与非授权操作的边界</td><td>当前依赖热点密码；无账号</td></tr>
+            <tr><td><span class="chip chip-tbd">TBD-6</span></td><td>清空漏接记录是否补二次确认</td><td>误删风险</td><td>当前原型单击清空；交付前按 FR-10 补</td></tr>
+            <tr><td><span class="chip chip-tbd">TBD-7</span></td><td>整机尺寸/重量最终值</td><td>包装、放置、说明书</td><td>当前约 72×60×66 mm；以 v8 外壳实测为准</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn">待定项不影响 P0 闭环成立；但 TBD-1、TBD-3、TBD-6 建议在提交前收敛，避免答辩时口径不一致。</div>
+    </section>
+
+    <section class="section" id="s8">
+      <div class="eyebrow">08 / 术语</div>
+      <h2>术语</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>术语</th><th>定义</th></tr></thead>
+          <tbody>
+            <tr><td>提醒轮次</td><td>从一次提醒触发到确认或放弃的完整过程；包含首次提醒和最多三级重试。</td></tr>
+            <tr><td>确认</td><td>老人完成拍击、语音或悬停，或照护者在网页点击确认；表示“收到提醒”，不代表已服药。</td></tr>
+            <tr><td>漏接</td><td>本轮首次提醒 + 三级重试均未确认；记录用于照护者查看，不等同于漏服。</td></tr>
+            <tr><td>免打扰</td><td>自动提醒只保留视觉呈现的时段设置；不影响手动触发和回应语音。</td></tr>
+            <tr><td>静音</td><td>关闭所有语音输出；视觉与动作提醒照常。</td></tr>
+            <tr><td>计入统计的轮次</td><td>由自动时间表触发的提醒轮次；手动、网页、演示触发不计入。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>乐伴 LeBan · 产品需求文档 v0.1 · 2026-11-18 · 评审稿</p>
+      <p class="small">本文只定义产品行为与规则，不包含市场分析、商业模式、团队与财务内容；相关内容见《乐伴_商业计划书_创意组_框架》。技术实现、引脚与结构参数以固件和结构文件为准。</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var cvs = document.getElementById('oled');
+  if (!cvs) return;
+  var ctx = cvs.getContext('2d');
+  var W = 128, H = 64;
+  var INK = '#a9ffe1';
+  var BG = '#07100d';
+  var frame = 0;
+  var st = 'idle';
+  var level = 0;
+  var quiet = false;
+  var gestureMissing = false;
+  var remindType = 'med';
+  var respondStar = true;
+  var flash = null;
+  var timers = [];
+  var typeName = { med:'吃药', act:'活动', night:'晚安' };
+
+  function later(fn, ms){
+    var t = setTimeout(fn, ms);
+    timers.push(t);
+    return t;
+  }
+  function clearTimers(){
+    timers.forEach(function(t){ clearTimeout(t); });
+    timers = [];
+    if (flash){ clearInterval(flash); flash = null; }
+    cvs.classList.remove('invert');
+  }
+  function startFlash(){
+    if (flash){ clearInterval(flash); flash = null; }
+    cvs.classList.remove('invert');
+    if (quiet) return;
+    flash = setInterval(function(){ cvs.classList.toggle('invert'); }, 50);
+  }
+  function stopFlash(){
+    if (flash){ clearInterval(flash); flash = null; }
+    cvs.classList.remove('invert');
+  }
+
+  function clear(){ ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H); }
+  function on(){ ctx.fillStyle = INK; }
+  function rect(x, y, w, h){ ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  function fillRound(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function smile(cx, cy, w){
+    for (var i = 0; i <= w; i++){
+      var t = i / w;
+      var y = cy + Math.sin(t * Math.PI) * 4;
+      rect(cx - w / 2 + i, y, 1, 1);
+    }
+  }
+  function cornerTime(){
+    ctx.fillStyle = INK;
+    ctx.font = '8px "Courier New", monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('08:00', 3, 3);
+  }
+  function capsule(cx, cy, ang){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    var w = 8, h = 15, r = 4;
+    ctx.fillStyle = INK;
+    fillRound(-w / 2, -h / 2, w, h, r);
+    ctx.fillStyle = BG;
+    ctx.fillRect(-w / 2, -1, w, 2);
+    ctx.restore();
+  }
+  function moon(cx, cy, r){
+    ctx.save();
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(cx + r * 0.5, cy - r * 0.25, r * 0.95, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function star(cx, cy, r){
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++){
+      var rr = (i % 2) ? r * 0.45 : r;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var x = cx + Math.cos(a) * rr;
+      var y = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  function heart(cx, cy, s){
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + s * 0.35);
+    ctx.bezierCurveTo(cx - s, cy - s * 0.45, cx - s * 0.45, cy - s * 0.9, cx, cy - s * 0.35);
+    ctx.bezierCurveTo(cx + s * 0.45, cy - s * 0.9, cx + s, cy - s * 0.45, cx, cy + s * 0.35);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function runIcon(cx, cy){
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy - 7, 3, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - 4); ctx.lineTo(cx, cy + 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - 2); ctx.lineTo(cx - 5, cy + 1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - 2); ctx.lineTo(cx + 5, cy - 5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy + 2); ctx.lineTo(cx - 5, cy + 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy + 2); ctx.lineTo(cx + 5, cy + 7); ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+
+  function drawIdle(blink){
+    clear(); on();
+    if (blink){ rect(33, 27, 14, 2); rect(81, 27, 14, 2); }
+    else { fillRound(33, 16, 14, 24, 7); fillRound(81, 16, 14, 24, 7); }
+    fillRound(23, 38, 3, 2, 1);
+    fillRound(102, 38, 3, 2, 1);
+    smile(64, 46, 22);
+    cornerTime();
+  }
+  function drawMed(){
+    clear(); on();
+    fillRound(33, 12, 14, 24, 7);
+    fillRound(81, 12, 14, 24, 7);
+    capsule(64, 48, Math.sin(frame / 9) * 0.6);
+    cornerTime();
+  }
+  function drawAct(){
+    clear(); on();
+    fillRound(33, 12, 14, 24, 7);
+    fillRound(81, 12, 14, 24, 7);
+    smile(64, 44, 20);
+    runIcon(104, 46);
+    cornerTime();
+  }
+  function drawNight(){
+    clear(); on();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(40, 30, 8, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+    ctx.beginPath(); ctx.arc(88, 30, 8, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+    ctx.lineCap = 'butt';
+    moon(104, 24, 8);
+    ctx.fillStyle = INK;
+    ctx.font = 'bold 10px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Z', 18, 48);
+    smile(64, 48, 14);
+    cornerTime();
+  }
+  function drawStar(){
+    clear(); on();
+    star(40, 28, 10);
+    star(88, 28, 10);
+    smile(64, 48, 22);
+    cornerTime();
+  }
+  function drawHeart(){
+    clear(); on();
+    heart(40, 28, 9);
+    heart(88, 28, 9);
+    smile(64, 48, 22);
+    cornerTime();
+  }
+  function drawPet(){
+    clear(); on();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(40, 32, 8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    ctx.beginPath(); ctx.arc(88, 32, 8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    ctx.lineCap = 'butt';
+    smile(64, 46, 18);
+    heart(106, 16, 5);
+    cornerTime();
+  }
+  function drawClock(){
+    clear(); on();
+    ctx.font = 'bold 30px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('08:00', 64, 32);
+  }
+  function drawForgot(){
+    drawIdle(false);
+    ctx.fillStyle = INK;
+    ctx.font = '8px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('...', 64, 57);
+  }
+
+  function isBlink(){
+    var ms = (window.performance && performance.now) ? performance.now() : Date.now();
+    return (ms % 4000) < 150;
+  }
+
+  function tick(){
+    frame++;
+    if (st === 'idle') drawIdle(isBlink());
+    else if (st === 'forgot') drawForgot();
+    else if (st === 'remind'){
+      if (remindType === 'med') drawMed();
+      else if (remindType === 'act') drawAct();
+      else drawNight();
+    }
+    else if (st === 'respond'){ if (respondStar) drawStar(); else drawHeart(); }
+    else if (st === 'pet') drawPet();
+    requestAnimationFrame(tick);
+  }
+
+  function caption(text){ document.getElementById('demo-state').textContent = text; }
+  function status(text){ document.getElementById('demo-status').textContent = text; }
+  function log(text){
+    var ul = document.getElementById('demo-log');
+    var li = document.createElement('li');
+    li.textContent = text;
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > 4){ ul.removeChild(ul.lastChild); }
+  }
+  function idle(){
+    clearTimers();
+    st = 'idle';
+    level = 0;
+    caption('待机 · 08:00');
+    status('当前：待机。点击“到点提醒”开始。');
+  }
+  function startRemind(){
+    if (st === 'remind' || st === 'forgot'){ log('本轮尚未结束，先确认或不理会'); return; }
+    clearTimers();
+    remindType = document.getElementById('demo-type').value;
+    st = 'remind';
+    level = 0;
+    respondStar = (remindType === 'med');
+    caption('提醒 · ' + typeName[remindType] + ' · 第 1 次' + (quiet ? ' · 仅视觉' : ''));
+    status('当前：第 1 次提醒（' + typeName[remindType] + '）。等待老人确认。');
+    log('到点：' + typeName[remindType] + '提醒（首次）' + (quiet ? '，夜间免打扰仅视觉' : ''));
+    if (remindType === 'med' && !quiet) startFlash();
+    later(onTimeout, 5000);
+  }
+  function onTimeout(){
+    if (st !== 'remind') return;
+    stopFlash();
+    if (level >= 3){ giveUp(); return; }
+    st = 'forgot';
+    caption('遗忘等待 · 准备第 ' + (level + 2) + ' 次提醒');
+    status('当前：5 秒未确认，等待重试。真实间隔为 1 / 3 / 5 分钟。');
+    log('未确认：进入遗忘等待');
+    later(startRetry, 2000);
+  }
+  function startRetry(){
+    if (st !== 'forgot') return;
+    level++;
+    st = 'remind';
+    caption('提醒 · ' + typeName[remindType] + ' · 第 ' + (level + 1) + ' 次' + (quiet ? ' · 仅视觉' : ''));
+    status('当前：第 ' + (level + 1) + ' 次提醒。未确认将按 1 / 3 / 5 分钟继续升级。');
+    log('重试：第 ' + (level + 1) + ' 次提醒');
+    if (remindType === 'med' && !quiet && level >= 1) startFlash();
+    later(onTimeout, 5000);
+  }
+  function giveUp(){
+    clearTimers();
+    st = 'idle';
+    level = 0;
+    caption('待机 · 08:00');
+    status('已记一条漏接，回到待机。');
+    log('三级重试未确认：记一条漏接');
+  }
+  function confirm(method){
+    if (st === 'remind' || st === 'forgot'){
+      clearTimers();
+      st = 'respond';
+      respondStar = (remindType === 'med');
+      caption('已确认 · ' + method + ' · 回应 4 秒');
+      status('当前：已确认（' + method + '）。回应表情显示 4 秒后回到待机。');
+      log('确认：' + method);
+      later(idle, 4000);
+    } else if (st === 'idle'){
+      clearTimers();
+      st = 'pet';
+      caption('撒娇 · 2 秒');
+      status('当前：待机互动（撒娇）。提醒/重试阶段的同一动作会判定为确认。');
+      log('待机互动：撒娇');
+      later(idle, 2000);
+    } else {
+      log('当前状态不需要确认');
+    }
+  }
+  function ignore(){
+    if (st === 'remind'){ clearTimers(); onTimeout(); }
+    else if (st === 'forgot'){ clearTimers(); startRetry(); }
+    else { log('当前不在提醒中'); }
+  }
+
+  document.getElementById('btn-remind').addEventListener('click', startRemind);
+  document.getElementById('btn-tap').addEventListener('click', function(){ confirm('拍击'); });
+  document.getElementById('btn-voice').addEventListener('click', function(){ confirm('语音“知道了”'); });
+  document.getElementById('btn-hover').addEventListener('click', function(){
+    if (gestureMissing){ log('手势模块缺失，悬停确认不可用'); return; }
+    confirm('手掌悬停');
+  });
+  document.getElementById('btn-ignore').addEventListener('click', ignore);
+  document.getElementById('btn-reset').addEventListener('click', function(){ idle(); log('已重置'); });
+
+  var hoverBtn = document.getElementById('btn-hover');
+  var gestureNote = document.getElementById('gesture-note');
+  document.getElementById('demo-gesture-missing').addEventListener('change', function(e){
+    gestureMissing = e.target.checked;
+    hoverBtn.disabled = gestureMissing;
+    gestureNote.hidden = !gestureMissing;
+    log(gestureMissing ? '模拟手势模块缺失：悬停入口停用，拍击/语音仍可用' : '手势模块恢复：悬停入口可用');
+  });
+
+  document.getElementById('demo-quiet').addEventListener('change', function(e){
+    quiet = e.target.checked;
+    if (st === 'remind'){
+      if (quiet){
+        stopFlash();
+        caption('提醒 · ' + typeName[remindType] + ' · 仅视觉');
+        log('开启夜间免打扰：仅视觉提醒');
+      } else {
+        if (remindType === 'med' && level >= 1) startFlash();
+        caption('提醒 · ' + typeName[remindType] + ' · 第 ' + (level + 1) + ' 次');
+        log('关闭夜间免打扰：恢复语音与动作');
+      }
+    } else {
+      log(quiet ? '夜间免打扰：开' : '夜间免打扰：关');
+    }
+  });
+
+  document.getElementById('demo-type').addEventListener('change', function(e){
+    log('提醒类型切换为：' + typeName[e.target.value] + '（下一轮生效）');
+  });
+
+  idle();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

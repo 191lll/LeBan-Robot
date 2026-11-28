@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乐伴 LeBan 接线速查表</title>
+<style>
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;max-width:880px;margin:0 auto;padding:28px 20px 60px;color:#222;line-height:1.65;background:#fff;}
+  h1{font-size:24px;border-bottom:3px solid #2f6f4e;padding-bottom:10px;margin-bottom:6px;}
+  .sub{color:#666;font-size:13px;margin-bottom:26px;}
+  h2{font-size:18px;margin-top:34px;border-left:5px solid #2f6f4e;padding:6px 10px;background:#f4f8f5;}
+  h3{font-size:15px;margin-top:20px;}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;}
+  th,td{border:1px solid #cfd8d3;padding:7px 9px;text-align:left;vertical-align:top;}
+  th{background:#eef3ef;font-weight:600;}
+  pre{background:#f6f8fa;border:1px solid #d8dee4;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55;font-family:Consolas,"Courier New",monospace;}
+  .note{background:#fff8e6;border-left:4px solid #e0a800;padding:10px 14px;margin:12px 0;font-size:14px;}
+  .warn{background:#fdecea;border-left:4px solid #d9534f;padding:10px 14px;margin:12px 0;font-size:14px;}
+  ol,ul{padding-left:20px;}
+  li{margin:5px 0;}
+  .foot{margin-top:40px;padding-top:12px;border-top:1px solid #ddd;color:#888;font-size:12px;}
+  @media print{body{max-width:none;padding:0;}h2{page-break-after:avoid;}pre,table,.note,.warn{page-break-inside:avoid;}a{color:#000;text-decoration:none;}}
+</style>
+</head>
+<body>
+
+<h1>乐伴 LeBan 接线速查表</h1>
+<div class="sub">ESP32-C3 + L298N + 双 N20 + OLED + ASR-PRO 语音 + GY-9960 手势 · 2×16340 并联供电 · 固件 v3.6</div>
+
+<h2>一、电源：2×16340 并联</h2>
+
+<h3>1. 串联电池座改并联（5 步）</h3>
+<pre>【改前 · 串联】                     【改后 · 并联】
+  A+ ───────── 红线                  A+ ──┬──────── 红（公共 +）
+  A− ──┬─ B+   ← 中间串联片           B+ ──┘
+  B− ───────── 黑线                  A− ──┬──────── 黑（公共 −）
+                                    B− ──┘
+                              中间串联片必须剪断</pre>
+<ol>
+  <li>先验证：空座只装一节电池，红黑之间 3.7V 左右＝已是并联；0V＝串联（空位断路）。</li>
+  <li>找到 A 的负极弹簧（A−）与 B 的正极平板（B+）之间那段金属片或导线，剪断/拆掉。</li>
+  <li>万用表通断档确认 A− 与 B+ 不再导通，否则会短路。</li>
+  <li>补两根飞线：A+ ↔ B+（红）、A− ↔ B−（黑）；输出从任意一端引出即可。</li>
+  <li>复测：两节都装上，红黑之间应是 <b>3.7~4.2V</b>；若量到 7~8V 说明串联没断干净，立即断电。</li>
+</ol>
+<div class="note">座子内部是一体冲压金属、剪不断的，就别硬改，直接换两个单节 16340 座（几块钱），更省事。</div>
+<div class="warn">两节必须同型号、同批次、都带保护板；并联前先各自充满，压差控制在 0.1V 以内。带保护板的 16340 会比标称长 2~3mm，选带弹簧、内长够的座。</div>
+
+<h3>2. 0.5Ω 均衡电阻（可选但推荐）</h3>
+<pre> A+ ──[0.5Ω 1W]──┬── 公共 + → 升压模块 IN+
+ B+ ──[0.5Ω 1W]──┘
+ A− / B− ─────────── 公共 − → 升压模块 IN−</pre>
+<p>每个电池支路各串一只，只串总线管不住两节电池之间的互相灌电流。如果双电机启动又出现掉压复位，把 0.5Ω 降到 0.2Ω 或直接去掉。</p>
+
+<h3>3. 电压分压（100k + 100k）</h3>
+<pre> 公共 +（电源开关之后）── R1 100k ──●── GPIO0
+                                    │
+                                 R2 100k      ║ 100nF
+                                    │
+                                   GND</pre>
+<p>原理：GPIO0 电压 = 电池电压 × R2/(R1+R2) = 电池电压的一半。满电 4.2V → 2.1V，在 11dB 量程（约 3.1V）内。R1、R2 用 1% 金属膜；100nF 并在 R2 两端、靠近 GPIO0。固件已写死 <code>BATT_DIV = 2.0</code>，不用改。</p>
+<div class="note">校准：万用表量电池实际电压，与串口读数对比；把 <code>BATT_DIV</code> 改成实测的 (R1+R2)/R2 即可。</div>
+
+<h2>二、总接线表</h2>
+<table>
+  <tr><th>模块</th><th>模块引脚</th><th>接到哪里</th></tr>
+  <tr><td rowspan="4">L298N 双 H 桥</td><td>IN1 / IN2</td><td>GPIO3 / GPIO2（左轮）</td></tr>
+  <tr><td>IN3 / IN4</td><td>GPIO1 / GPIO21（右轮）</td></tr>
+  <tr><td>VM / GND</td><td>升压模块 5V / 公共地</td></tr>
+  <tr><td>ENA / ENB</td><td>跳线帽保留（常使能）</td></tr>
+  <tr><td rowspan="2">电机 N20 ×2</td><td>OUT1 / OUT2</td><td>左电机两根线（反转就互换）</td></tr>
+  <tr><td>OUT3 / OUT4</td><td>右电机两根线（反转就互换）</td></tr>
+  <tr><td rowspan="4">OLED 0.96"</td><td>VCC / GND</td><td>3.3V / GND</td></tr>
+  <tr><td>SDA</td><td>GPIO8</td></tr>
+  <tr><td>SCL</td><td>GPIO9</td></tr>
+  <tr><td>地址</td><td>0x3C 或 0x3D，固件自动探测</td></tr>
+  <tr><td rowspan="6">ASR-PRO 语音</td><td>5V / GND</td><td>升压模块 5V / 公共地（入口并 100µF + 0.1µF）</td></tr>
+  <tr><td>PA0 / PA1 / PA2</td><td>GPIO5 / GPIO6 / GPIO7（吃药 / 活动 / 晚安）</td></tr>
+  <tr><td>PA3</td><td>GPIO20（"好的"回应）</td></tr>
+  <tr><td>PA6</td><td>GPIO10（识别"知道了"输出）</td></tr>
+  <tr><td>SPKL+ / SPKL−</td><td>8Ω 带线小喇叭</td></tr>
+  <tr><td>MIC+ / MIC−</td><td>6027 咪头（按板子丝印）</td></tr>
+  <tr><td rowspan="4">GY-9960 手势</td><td>VCC / GND</td><td>3.3V / GND</td></tr>
+  <tr><td>SDA</td><td>GPIO8（与 OLED 并联）</td></tr>
+  <tr><td>SCL</td><td>GPIO9（与 OLED 并联）</td></tr>
+  <tr><td>INT</td><td>不接（固件轮询）</td></tr>
+  <tr><td>确认按键</td><td>两端</td><td>GPIO4 ↔ GND（轻触即确认，长按 3 秒静音）</td></tr>
+  <tr><td>电压分压</td><td>中点</td><td>GPIO0（100k+100k）</td></tr>
+</table>
+
+<h2>三、分模块接线图</h2>
+
+<h3>1. 主控 ↔ L298N ↔ 双电机</h3>
+<pre>                 ESP32-C3                 L298N
+                 GPIO3  ───────────────  IN1 ┐
+                 GPIO2  ───────────────  IN2 ┘→ OUT1/OUT2 → 左电机
+                 GPIO1  ───────────────  IN3 ┐
+                 GPIO21 ───────────────  IN4 ┘→ OUT3/OUT4 → 右电机
+                 5V     ───────────────  VM
+                 GND    ───────────────  GND
+                 ENA / ENB 保持跳线帽（常使能）
+                 VM 入口并 100µF + 0.1µF</pre>
+<div class="note">N20 是 3V 额定电机，L298N 内部约 1.5~2V 压降，VM 给 5V 时电机端约 3V，正好匹配。</div>
+
+<h3>2. ASR-PRO 语音模块</h3>
+<pre> ASR-PRO（天问）              ESP32-C3
+ 5V    ───────────────────  升压模块 5V
+ GND   ───────────────────  GND        ← 必须共地
+ PA0   ←──────────────────  GPIO5      吃药播报
+ PA1   ←──────────────────  GPIO6      活动播报
+ PA2   ←──────────────────  GPIO7      晚安播报
+ PA3   ←──────────────────  GPIO20     "好的"回应
+ PA6   ──────────────────→  GPIO10     识别"知道了"输出
+ SPKL+ / SPKL−  ──────────  8Ω 小喇叭
+ MIC+ / MIC−   ──────────  6027 咪头（按丝印）</pre>
+<p>天问Block 里四条播报词条都配成「单线触发、低电平脉冲 150ms」；识别词条「知道了」配成「单线命令、拉低 ≥200ms」。关闭上电自动播报。</p>
+
+<h3>3. OLED + GY-9960（同一 I2C 总线）</h3>
+<pre> OLED                GY-9960            ESP32-C3
+ VCC ──── 3.3V       VCC ──── 3.3V
+ GND ──── GND        GND ──── GND
+ SDA ────┬────────── SDA ────┬──────── GPIO8
+ SCL ────┼────────── SCL ────┼──────── GPIO9
+         │                  │
+         └── 同一根线并联 ───┘
+ INT ─── 悬空（轮询）</pre>
+<p>地址不冲突：OLED 0x3C/0x3D，GY-9960 0x39。模块一般自带 4.7k 上拉，不用另加；花屏时再在 SDA/SCL 到 3.3V 各并一只 4.7k。</p>
+
+<h3>4. 按键</h3>
+<pre> GPIO4 ──┬── 轻触按键 ── GND
+         └── 内部上拉（固件已开）</pre>
+
+<h2>四、上电测试顺序</h2>
+<ol>
+  <li><b>只上电，不接电机和语音</b>：串口 115200，看复位原因和屏幕是否点亮。</li>
+  <li><b>测电压</b>：万用表量电池电压，对比串口/网页读数；单节 16340 也能测，读数约为实际值的一半进 ADC。</li>
+  <li><b>测电机</b>：先用网页「运动调试」单轮转，再双轮同时转；留意串口有没有 <code>BROWNOUT</code> 打印。</li>
+  <li><b>测语音</b>：网页「语音试播」或串口触发，确认喇叭响、咪头能识别「知道了」。</li>
+  <li><b>测手势</b>：串口出现 <code>[手势] GY-9960 OK(I2C 0x39)</code> 后，在传感器上方 5~10cm 挥手。</li>
+</ol>
+<div class="note">单节 16340 只适合复测电压、屏幕、双电机；容量约 650~850mAh，别长时间堵转。单节时不要用原来 1A 的模块充电（约 1.5C 偏大），等两节并联后再充。</div>
+
+<h2>五、常见问题</h2>
+<table>
+  <tr><th>现象</th><th>先查什么</th></tr>
+  <tr><td>屏幕不亮</td><td>3.3V 供电、SDA/SCL 是否接反、地址 0x3C/0x3D</td></tr>
+  <tr><td>手势检测不到</td><td>3.3V 供电、是否与 OLED 同总线、串口是否打印 0x39</td></tr>
+  <tr><td>语音触发没反应</td><td>ASR-PRO 与 ESP32 是否共地、5V 是否到位、词条是否配低电平触发</td></tr>
+  <tr><td>语音识别不到</td><td>6027 咪头极性/焊点、模块内识别词条是否烧录</td></tr>
+  <tr><td>电机不转</td><td>ENA/ENB 跳线帽、VM 是否有 5V、地是否共</td></tr>
+  <tr><td>电机反转</td><td>交换该电机两根线（OUT1/OUT2 或 OUT3/OUT4）</td></tr>
+  <tr><td>双电机启动复位</td><td>看串口 BROWNOUT；0.5Ω 降到 0.2Ω、确认软启动生效、两节并联分担电流</td></tr>
+</table>
+
+<div class="foot">乐伴 LeBan · 硬件接线速查 · 2026-11-08 · 固件 v3.6-gesture</div>
+</body>
+</html>

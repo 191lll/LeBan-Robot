@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>乐伴 LeBan · 接线速查表（2026-11-26 现行版）</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:900px;margin:0 auto;padding:20px 16px 60px;line-height:1.7;color:#222;background:#fff}
+h1{font-size:20px;border-bottom:3px solid #2b8fb8;padding-bottom:8px}
+h2{font-size:16px;margin-top:28px;color:#0d5c78;border-left:4px solid #2b8fb8;padding-left:8px}
+h3{font-size:14px;margin-top:18px;color:#333}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+th,td{border:1px solid #c8d4e0;padding:6px 8px;text-align:left}
+th{background:#eef5f9;font-weight:600}
+pre{background:#f6f8fa;border:1px solid #d8e0e8;padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:12.5px;line-height:1.5}
+code{background:#eef2f6;padding:1px 4px;border-radius:3px;font-size:12.5px}
+.warn{background:#fff4e5;border-left:4px solid #e8930c;padding:8px 12px;margin:10px 0;font-size:13px}
+.bad{background:#ffecec;border-left:4px solid #d93025;padding:8px 12px;margin:10px 0;font-size:13px}
+.note{background:#eef7ee;border-left:4px solid #3a9a3a;padding:8px 12px;margin:10px 0;font-size:13px}
+.tag{display:inline-block;background:#2b8fb8;color:#fff;font-size:11px;padding:1px 6px;border-radius:3px;vertical-align:middle;margin-left:6px}
+</style>
+</head>
+<body>
+
+<h1>乐伴 LeBan · 接线速查表 <span class="tag">2026-11-26 现行</span></h1>
+<p style="font-size:13px;color:#666">适用硬件：ESP32-C3 SuperMini · 充电升压一体板 · 两节 16340 并联 · MX1508 双路驱动 · ASR-PRO-Core · 0.96" 4 脚 I²C OLED · APDS-9960 · N20×2 · SS12D07 · 6×6 按键</p>
+
+<h2>一、电源（先接这一节）</h2>
+
+<h3>1. 电池并联</h3>
+<pre>电池1 +  ──┬── 电池2 +  ──→  一体板  B+ / +
+            │
+电池1 −  ──┴── 电池2 −  ──→  一体板  B− / −</pre>
+<div class="bad">严禁正接负（直接短路，起火）。严禁串联（7.4V 会烧板）。并联前两节压差 &lt;0.1V。</div>
+
+<h3>2. 一体板 → 开关 → 三路负载</h3>
+<pre>一体板 5V / OUT+  ──→  SW1 1 脚
+                        SW1 2 脚 ──┬──→ ESP32  5V
+                                    ├──→ 语音板 5V
+                                    └──→ MX1508 +
+                        SW1 3 脚 ── 悬空</pre>
+<div class="warn">开关必须串在 <b>5V 输出侧</b>，不能串在电池侧——串电池侧一关机就充不进电（充电芯片检测不到电池）。</div>
+
+<h3>3. 地线分两堆，一根线连通</h3>
+<pre>【大电流堆·粗线】一体板 B− ─┬─ 电池负极
+                             └─ MX1508 −
+
+【信号地堆·细线】ESP32 G ─┬─ OLED GND
+                          ├─ APDS GND
+                          ├─ 语音板 GND
+                          ├─ 按键一脚
+                          └─ 分压电阻下端
+
+两堆之间：一根线相连（电机电流不进 ESP32）</pre>
+
+<h2>二、总接线表</h2>
+<table>
+<tr><th>模块</th><th>模块引脚</th><th>接到</th><th>备注</th></tr>
+
+<tr><td rowspan="5">MX1508<br>电机驱动</td><td>IN1 / IN2</td><td>GPIO3 / GPIO2</td><td>左轮</td></tr>
+<tr><td>IN3 / IN4</td><td>GPIO1 / GPIO21</td><td>右轮</td></tr>
+<tr><td>+（电源）</td><td>SW1 后的 5V</td><td>2~9.6V，最大 10V</td></tr>
+<tr><td>−（地）</td><td>一体板 B−</td><td>大电流地</td></tr>
+<tr><td>MOTOR-A / MOTOR-B</td><td>左电机 / 右电机</td><td>反转就互换两根</td></tr>
+
+<tr><td rowspan="2">N20 电机 ×2</td><td>两根线</td><td>MOTOR-A（左）</td><td>无极性要求</td></tr>
+<tr><td>两根线</td><td>MOTOR-B（右）</td><td>无极性要求</td></tr>
+
+<tr><td rowspan="4">OLED 0.96"<br>4 脚 I²C</td><td>VCC</td><td><b>3V3</b></td><td>严禁 5V</td></tr>
+<tr><td>GND</td><td>信号地</td><td>—</td></tr>
+<tr><td>SDA</td><td>GPIO8</td><td>与手势并联</td></tr>
+<tr><td>SCL</td><td>GPIO9</td><td>与手势并联</td></tr>
+
+<tr><td rowspan="4">APDS-9960<br>手势</td><td>VCC</td><td><b>3V3</b></td><td>严禁 5V</td></tr>
+<tr><td>GND</td><td>信号地</td><td>—</td></tr>
+<tr><td>SDA / SCL</td><td>GPIO8 / GPIO9</td><td>与 OLED 同一总线</td></tr>
+<tr><td>VL / INT</td><td><b>都不接</b></td><td>VL=红外灯可选供电（默认已从 VCC 取）</td></tr>
+
+<tr><td rowspan="5">ASR-PRO<br>语音板</td><td>5V</td><td>SW1 后的 5V</td><td>不可从 3V3 取</td></tr>
+<tr><td>GND</td><td>信号地</td><td>必须共地</td></tr>
+<tr><td>PA0 / PA1 / PA2</td><td>GPIO5 / GPIO6 / GPIO7</td><td>吃药 / 活动 / 晚安</td></tr>
+<tr><td>PA6</td><td>GPIO10</td><td>识别"知道了"输出</td></tr>
+<tr><td>PB6</td><td>GPIO20</td><td>UART 9600 收时间帧与 CLK</td></tr>
+
+<tr><td>6×6 按键</td><td>跨侧两脚</td><td>GPIO4 ↔ 信号地</td><td>同侧两脚不能用（常通）</td></tr>
+<tr><td>电池分压</td><td>中点</td><td>GPIO0</td><td>100k + 100k，中点还接 100nF 到地</td></tr>
+<tr><td>SS12D07 开关</td><td>1 / 2 / 3</td><td>5V 进 / 负载出 / 悬空</td><td>只切正极</td></tr>
+</table>
+
+<h2>三、分模块接线图</h2>
+
+<h3>1. 主控 ↔ MX1508 ↔ 双电机</h3>
+<pre>          ESP32-C3                    MX1508
+          GPIO3  ───────────────  IN1 ┐
+          GPIO2  ───────────────  IN2 ┘→ MOTOR-A → 左电机
+          GPIO1  ───────────────  IN3 ┐
+          GPIO21 ───────────────  IN4 ┘→ MOTOR-B → 右电机
+          5V(SW1后)─────────────  +
+          GND(一体板B−)─────────  −</pre>
+<div class="note">MX1508 <b>没有 ENA/ENB、没有逻辑电源脚</b>，别照 L298N 找使能脚。输入高电平阈值 2.0V，3.3V 直驱兼容；每路 IN 带 12kΩ 下拉，悬空=待机。压降仅 0.3~0.5V，5V 供电电机可得 4.5V+。</div>
+
+<h3>2. ASR-PRO 语音模块</h3>
+<pre> ASR-PRO（天问）            ESP32-C3
+ 5V     ───────────────  SW1 后的 5V
+ GND    ───────────────  信号地（必须共地）
+ PA0    ←──────────────  GPIO5     吃药播报（低脉冲 150ms）
+ PA1    ←──────────────  GPIO6     活动播报
+ PA2    ←──────────────  GPIO7     晚安播报
+ PA6    ──────────────→  GPIO10    识别"知道了"（低 250ms）
+ PB6    ←──────────────  GPIO20    UART 9600：HHMM\n / OK\n / CLK\n
+ SPK+ / SPK−  ──  8Ω 2030 腔体喇叭
+ MIC+ / MIC−  ──  6027 驻极体咪头</pre>
+<div class="warn">烧录语音板时拔掉 GPIO20 这根线（PB_6 与烧录脚复用），烧完插回。</div>
+
+<h3>3. I²C 总线（OLED + 手势并联）</h3>
+<pre>          ESP32-C3
+          3V3 ──┬── OLED VCC
+                └── APDS VCC
+          GPIO8 ─┬── OLED SDA
+                 └── APDS SDA
+          GPIO9 ─┬── OLED SCL
+                 └── APDS SCL
+          GND ───┬── OLED GND
+                 └── APDS GND</pre>
+<p style="font-size:13px">地址不冲突：OLED 0x3C、APDS 0x39。APDS 的 VL、INT 悬空。</p>
+
+<h3>4. 电池电压采样</h3>
+<pre> 电池 +（开关之前）── R1 100k ──●── GPIO0
+                                │
+                             R2 100k      ║ 100nF
+                                │
+                             信号地</pre>
+<p style="font-size:13px">分压比 2:1，满电 4.2V → GPIO0 得 2.1V。固件 <code>BATT_DIV = 2.0</code>、<code>BATT_LOW_MV = 3400</code>。必须接<b>开关之前</b>的电池正极。</p>
+
+<h3>5. 拍击按键</h3>
+<pre> 按键（跨侧两脚，非同一排）
+   一脚 ──→ GPIO4
+   另一脚 ──→ 信号地</pre>
+<p style="font-size:13px">固件 <code>INPUT_PULLUP</code>，按下为低。不需要外接电阻。待机拍一下=撒娇，长按 3 秒=静音切换。</p>
+
+<h2>四、上电自检顺序</h2>
+<ol style="font-size:13.5px">
+<li>先只插 ESP32 的 USB（一体板不接、电池不接），看串口：<code>[OLED] addr=0x3C screenOK=1</code>、<code>[手势] chipID=0x9E</code></li>
+<li>接语音板，串口发 <code>V</code> 试播吃药语音；发 <code>Z</code> 看固件时间与发帧状态</li>
+<li>接一体板 + 电池，SW1 打开，串口发 <code>E</code> 看电压（应 3700~4200mV）</li>
+<li>测电机：网页 <code>/f</code> <code>/b</code> <code>/l</code> <code>/r</code> <code>/s</code>，四方向各点一次</li>
+<li>整机联调：串口 <code>T</code> 触发吃药 → 语音 → 5 秒反应窗 → 晃动 → 三轮重试</li>
+</ol>
+
+<h2>五、常见故障速查</h2>
+<table>
+<tr><th>现象</th><th>最可能原因</th><th>处理</th></tr>
+<tr><td>前进和左转都缺同一个轮</td><td>GPIO21→IN4 线松 / 该通道故障</td><td>量通断、重插、交叉换 MOTOR-A/B 验证</td></tr>
+<tr><td>电机全不转</td><td>MX1508 没供电 / 地没通</td><td>量 <code>+</code> 与 <code>−</code> 之间是否有 5V</td></tr>
+<tr><td>电机转但没劲</td><td>供电电流不足 / 线太细</td><td>换粗线、电池供电</td></tr>
+<tr><td><code>[手势] chipID=0x00</code></td><td>VCC 不是 3V3 / SDA SCL 接反 / 未共地</td><td>先量 VCC=3.3V，再查两根信号线</td></tr>
+<tr><td><code>[OLED] screenOK=0</code></td><td>同上；或误按了 BOOT 键</td><td>GPIO9 接 BOOT 键，运行中按住会导致 I²C 挂</td></tr>
+<tr><td>串口乱码</td><td>语音板未共地</td><td>把语音板 GND 接到信号地堆</td></tr>
+<tr><td>一开电机就重启（<code>[复位原因] 9</code>）</td><td>供电不足 / 电源线或地线太细</td><td>换电池供电，加粗电源与地线</td></tr>
+<tr><td>一体板接上电池没输出</td><td>IP5306 输出被关</td><td><b>短按侧边按键</b>唤醒</td></tr>
+<tr><td>语音无声</td><td>静音开着 / 词条用了固定 playid</td><td>串口发 <code>M</code> 解静音；看 <code>[Voice] 触发</code> 日志</td></tr>
+</table>
+
+<div class="note" style="margin-top:24px">
+<b>本表口径</b>：以 <code>01_代码/firmware/00_硬件清单与参数.md</code> 为唯一权威源。旧版（L298N + 独立升压模块 + PA3 报时）已备份为 <code>乐伴_接线速查表_旧版L298N方案_20261126.html</code>，不要再用。
+</div>
+
+</body>
+</html>
